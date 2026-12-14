@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nirav Desai – Projects</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efedea,#141414);--card:light-dark(#fff,#1f1f1f);--ink:light-dark(#151515,#f1efec);--mute:light-dark(#6b6762,#a29e98);--line:light-dark(#e2ddd6,#33312e);--red:#c8102e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:48px clamp(16px,4vw,40px) 64px}
+h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(48px,9vw,110px);line-height:.92;margin:0 0 12px;text-transform:uppercase}
+h1 span{color:var(--red)}
+.lead{color:var(--mute);margin:0 0 40px;max-width:520px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .2s,box-shadow .2s}
+a.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.12)}
+a.card:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.thumb{aspect-ratio:16/10;background:#16202b center/cover;display:grid;place-items:center}
+.thumb img{width:62%;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5))}
+.body{padding:14px 16px 16px}
+.body h2{margin:0 0 4px;font-size:18px}
+.body p{margin:0;color:var(--mute);font-size:14px}
+footer{margin-top:48px;color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Small <span>projects.</span></h1>
+  <p class="lead">Quick interactive websites by Nirav Desai. Open any project to try it live.</p>
+  <div class="grid" id="grid"></div>
+  <footer>Nirav Desai · Gujarati Language Tutorial</footer>
+</main>
+<script>
+{
+// Add each new project here: folder name, title, one line, thumbnail image (inside the project folder), background image
+const PROJECTS=[
+  {dir:'kathiyawadi-pizza',title:'Kathiyawadi Pizza',text:'Build your own pizza: swirl the sauce, drag toppings, bake it in the box and get the bill.',img:'img/baked.webp',bg:'img/table.jpg'}
+];
+document.getElementById('grid').innerHTML=PROJECTS.map(p=>`<a class="card" href="${p.dir}/"><div class="thumb" style="background-image:url('${p.dir}/${p.bg}')"><img src="${p.dir}/${p.img}" alt=""></div><div class="body"><h2>${p.title}</h2><p>${p.text}</p></div></a>`).join('');
+}
+</script>
+</body>
+</html>
