@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NC Residency – Villa 27, Palm Vista Estate</title>
+<meta name="claude:search" content="A scroll-driven luxury real estate website for NC Residency. Scroll to fly from an aerial view of a Dubai villa community down to the street, into Villa 27 and through its hall, living room, dining room, kitchen, garden and golf view, with the video following the scroll frame by frame. Dark, elegant serif styling with gold accents, like a cinematic property film or virtual home tour.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#c9a45c;--gold2:#e2c58a;--ink:#f5efe6;--mute:rgba(245,239,230,.68);--glass:rgba(14,13,12,.42);--line:rgba(245,239,230,.18);--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--sans:Jost,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:auto}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:#0b0a09;color:var(--ink);font:300 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overscroll-behavior:none;touch-action:pan-x pinch-zoom}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:1px solid var(--gold);outline-offset:4px}
+[hidden]{display:none!important}
+.caps{font-family:var(--sans);font-weight:500;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:0 24px;border-radius:999px;background:var(--gold);color:#15120d;font:500 10.5px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;transition:background .25s,transform .25s}
+.gbtn:hover{background:var(--gold2);transform:translateY(-1px)}
+.obtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--line);font:500 10.5px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;transition:border-color .25s,background .25s}
+.obtn:hover{border-color:var(--gold);background:rgba(201,164,92,.08)}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border:1px solid var(--line)}
+.fade{opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease}
+.fade.on{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;overflow:hidden;background:#0b0a09;z-index:0}
+#stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+#stage video.on{opacity:1}
+#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+#still.on{opacity:1}
+#map{position:absolute;inset:0;transition:opacity .5s}
+#map img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#map svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s}
+#map.ready svg{opacity:1}
+#map.off{opacity:0;pointer-events:none}
+#shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,7,6,.62) 0,rgba(8,7,6,.12) 20%,transparent 45%,transparent 60%,rgba(8,7,6,.55) 100%),linear-gradient(90deg,rgba(8,7,6,.5) 0,transparent 45%)}
+#stage.blur video.on{filter:blur(16px) brightness(.6);transition:filter .9s}
+.st{cursor:pointer}
+.st .hit{stroke:transparent;stroke-width:36;fill:none}
+.st .ln{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-dasharray:1 8;opacity:0;transition:opacity .3s}
+#map.ready .st .ln{opacity:.5}
+.st:hover .ln,.st:focus .ln{opacity:1!important}
+.st .gl{fill:none;stroke:var(--gold2);stroke-width:14;stroke-linecap:round;opacity:0;filter:url(#glow)}
+.st.sel .ln{stroke:var(--gold2);stroke-width:3.5;stroke-dasharray:none;opacity:1!important;animation:draw 1.6s ease forwards}
+.st.sel .gl{opacity:.7;animation:draw 1.6s ease forwards}
+.st:focus{outline:none}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+#pin .drop{animation:drop .8s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}}
+#load{position:fixed;left:0;top:0;height:2px;background:var(--gold);width:0;z-index:40;transition:width .3s,opacity .6s;box-shadow:0 0 10px var(--gold)}
+</style>
+<div id="load"></div>
+<div id="stage">
+  <img id="still" alt="" src="img/s0.jpg">
+  <div id="map">
+    <img src="img/hero.jpg" alt="Aerial view of Palm Vista Estate with the Dubai skyline">
+    <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-label="Streets you can choose">
+      <defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+      <g id="streets"></g><g id="pin"></g>
+    </svg>
+  </div>
+  <div id="shade"></div>
+</div>
+
+<style>
+header{position:fixed;left:0;right:0;top:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:22px clamp(18px,3vw,44px)}
+.mark{font:500 17px/1 var(--serif);letter-spacing:.46em;text-transform:uppercase;white-space:nowrap;justify-self:start}
+.mark span{color:var(--gold2)}
+nav.menu{display:flex;gap:clamp(16px,2.4vw,34px)}
+nav.menu button{text-transform:inherit;letter-spacing:inherit;color:rgba(245,239,230,.82);transition:color .25s;padding:6px 0}
+nav.menu button:hover,nav.menu button.cur{color:var(--gold2)}
+.hr{justify-self:end;display:flex;gap:18px;align-items:center}
+.hr .gbtn{min-height:38px;padding:0 20px}
+.menuBtn{display:none;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;place-items:center}
+.menuBtn i,.menuBtn i::before,.menuBtn i::after{display:block;width:14px;height:1px;background:var(--ink);position:relative}
+.menuBtn i::before,.menuBtn i::after{content:"";position:absolute}
+.menuBtn i::before{top:-4px}.menuBtn i::after{top:4px}
+@media (max-width:980px){nav.menu{display:none}header{grid-template-columns:1fr auto}.menuBtn{display:grid}.hr .gbtn{display:none}}
+@media (max-width:980px){header.open nav.menu{display:flex;position:fixed;top:74px;right:16px;flex-direction:column;gap:4px;padding:14px 22px;border-radius:16px;background:rgba(14,13,12,.85);backdrop-filter:blur(18px);border:1px solid var(--line)}}
+</style>
+<header id="hdr">
+  <div class="mark">NC <span>Residency</span></div>
+  <nav class="menu caps" id="menu" aria-label="Sections">
+    <button data-go="0">The estate</button><button data-go="2">The villa</button><button data-go="3">Interiors</button><button data-go="7">Garden</button><button data-contact>Contact</button>
+  </nav>
+  <div class="hr"><button class="gbtn" data-contact>Book a private viewing</button><button class="menuBtn" id="menuBtn" aria-label="Menu"><i></i></button></div>
+</header>
+
+<style>
+.copy{position:fixed;z-index:10;left:clamp(22px,6vw,92px);bottom:clamp(120px,22vh,230px);max-width:min(620px,78vw);transform:translateY(14px)}
+.copy.on{transform:none}
+.eye{display:flex;align-items:center;gap:14px;color:var(--gold2);margin-bottom:14px}
+.eye::before{content:"";width:34px;height:1px;background:var(--gold)}
+.copy h1,.copy h2{margin:0;font:300 clamp(36px,5.2vw,70px)/1.04 var(--serif);letter-spacing:.06em;text-transform:uppercase;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.copy p{margin:16px 0 0;color:var(--mute);font-size:15px;max-width:420px}
+.side{position:fixed;z-index:10;left:clamp(10px,1.6vw,26px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:12px}
+.side b{font:400 15px/1 var(--serif);letter-spacing:.08em;color:var(--gold2)}
+.side small{font:500 9px/1 var(--sans);letter-spacing:.2em;color:var(--mute)}
+.track{width:1px;height:26vh;background:var(--line);position:relative}
+.track i{position:absolute;left:0;top:0;width:1px;background:var(--gold2);height:0;box-shadow:0 0 8px var(--gold)}
+.cue{position:fixed;z-index:10;left:50%;bottom:30px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--mute)}
+.cue i{width:1px;height:42px;background:linear-gradient(var(--gold2),transparent);animation:cue 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+</style>
+<section class="copy fade" id="copy" aria-live="polite"><div class="eye caps" id="cEye"></div><h2 id="cHead"></h2><p id="cSub"></p></section>
+<div class="side" aria-hidden="true"><b id="sNo">01</b><div class="track"><i id="sFill"></i></div><small>/ 10</small></div>
+<div class="cue caps fade" id="cue">Scroll to explore<i></i></div>
+
+<style>
+.card{position:fixed;z-index:12;right:clamp(18px,4vw,60px);top:50%;width:min(340px,calc(100vw - 36px));border-radius:6px;padding:24px 24px 22px;transform:translate(14px,-50%)}
+.card.on{transform:translate(0,-50%)}
+.card .row{display:flex;justify-content:space-between;align-items:center;color:var(--mute)}
+.num{font:300 92px/.9 var(--serif);margin:16px 0 4px;letter-spacing:.02em;font-variant-numeric:lining-nums tabular-nums}
+.left{color:var(--mute);font-size:13px}
+.left b{color:var(--gold2);font-weight:400}
+.sname{font:400 26px/1.1 var(--serif);letter-spacing:.04em;margin:16px 0 12px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.dots i{width:7px;height:7px;border-radius:50%;border:1px solid rgba(245,239,230,.35)}
+.dots i.a{background:var(--gold2);border-color:var(--gold2)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.facts div{font:400 17px/1.2 var(--serif)}
+.facts small{display:block;margin-bottom:5px;color:var(--mute)}
+.card .gbtn{width:100%;margin-top:18px}
+.arr{display:flex;gap:6px}
+.arr button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);font:300 16px/1 var(--sans)}
+.arr button:hover{border-color:var(--gold)}
+.hintS{margin-top:16px;text-align:center;color:var(--mute);font-size:12.5px}
+</style>
+<aside class="card glass fade" id="sCard">
+  <div class="row caps"><span>Choose your street</span><span class="arr"><button id="sPrev" aria-label="Previous street">‹</button><button id="sNext" aria-label="Next street">›</button></span></div>
+  <div class="num" id="sNum">00</div>
+  <div class="left"><b id="sLeft">0</b> villas left on this street</div>
+  <div class="sname" id="sName"></div>
+  <div class="dots" id="sDots"></div>
+  <div class="facts"><div><small class="caps">Beds</small><span id="sBeds"></span></div><div><small class="caps">View</small><span id="sView"></span></div><div><small class="caps">Price</small><span id="sPrice"></span></div></div>
+  <div class="hintS" id="sHint">Click a street on the map to drop your pin</div>
+  <button class="gbtn" id="fly" hidden>Fly down to the street →</button>
+</aside>
+<aside class="card glass fade" id="vCard">
+  <div class="row caps"><span>Choose your villa</span><span id="vStreet"></span></div>
+  <div class="num">27</div>
+  <div class="left"><b>Available</b> · golf frontage</div>
+  <div class="facts" style="grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px;margin-top:18px"><div><small class="caps">Bedrooms</small>6</div><div><small class="caps">Built-up</small>8,531 ft²</div><div><small class="caps">Plot</small>12,900 ft²</div><div><small class="caps">Price</small>On request</div></div>
+  <button class="gbtn" id="enter">Enter the villa →</button>
+</aside>
+
+<style>
+.hot{position:fixed;z-index:14;left:0;top:0;display:flex;align-items:center;gap:14px;transform:translate(-27px,-27px)}
+.hot .ring{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none}
+.hot .ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--gold2);animation:ping 2.2s ease-out infinite}
+.hot .ring::after{content:"";position:absolute;inset:12px;border-radius:50%;border:1px solid rgba(226,197,138,.6)}
+.hot .ring i{width:10px;height:10px;border-radius:50%;background:var(--gold2);box-shadow:0 0 14px var(--gold)}
+@keyframes ping{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.hot .lab{text-transform:none;white-space:nowrap;display:flex;align-items:center;gap:12px;padding:11px 16px 11px 18px;border-radius:999px;transition:background .25s,border-color .25s}
+.hot:hover .lab{border-color:var(--gold);background:rgba(14,13,12,.6)}
+.hot .lab em{font:italic 400 18px/1 var(--serif);letter-spacing:.02em;text-transform:none;color:var(--ink)}
+.hot .lab b{font-weight:400;color:var(--gold2);font-size:15px;letter-spacing:0;transition:transform .25s}
+.hot:hover .lab b{transform:translateX(3px)}
+.hot.flip{flex-direction:row-reverse;transform:translate(calc(-100% + 27px),-27px)}
+.pill{position:fixed;z-index:12;left:clamp(22px,6vw,92px);top:92px;border-radius:999px;padding:9px 18px;color:var(--mute)}
+.pill b{color:var(--ink);font-weight:500}
+</style>
+<button class="hot fade" id="hot" aria-label="Next"><span class="ring"><i></i></span><span class="lab glass caps"><em id="hotTxt">Kitchen</em><b>→</b></span></button>
+<div class="pill glass caps fade" id="pill"><b>Villa 27</b> · <span id="pStreet"></span> · 6 bed · 8,531 ft²</div>
+
+<style>
+.strip{position:fixed;z-index:12;left:50%;bottom:22px;transform:translate(-50%,10px);display:flex;gap:8px;padding:8px;border-radius:12px}
+.strip.on{transform:translate(-50%,0)}
+.strip button{width:64px;aspect-ratio:16/9;border-radius:4px;overflow:hidden;position:relative;border:1px solid transparent;opacity:.6;transition:opacity .25s,border-color .25s,width .3s}
+.strip button img{width:100%;height:100%;object-fit:cover;display:block}
+.strip button:hover{opacity:1}
+.strip button.cur{opacity:1;border-color:var(--gold2);width:84px}
+.strip button span{position:absolute;left:0;right:0;bottom:calc(100% + 8px);text-align:center;color:var(--ink);opacity:0;transition:opacity .2s;font-size:9px;letter-spacing:.2em}
+.strip button.cur span,.strip button:hover span{opacity:1}
+@media (max-width:760px){.strip{display:none}.side{display:none}}
+</style>
+<nav class="strip glass fade" id="strip" aria-label="Chapters"></nav>
+
+<style>
+.modal{position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-46%);border-radius:6px}
+.modal.on{transform:translate(-50%,-50%)}
+.ask{padding:34px 36px 30px;text-align:center;width:min(400px,calc(100vw - 32px))}
+.ask h2{margin:12px 0 24px;font:300 40px/1.05 var(--serif);letter-spacing:.06em;text-transform:uppercase}
+.ask .eye{justify-content:center;margin:0}
+.ask .eye::before{display:none}
+.ask .r{display:flex;gap:10px}.ask .r>*{flex:1}
+.final{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:min(900px,calc(100vw - 32px));overflow:hidden;background:rgba(12,11,10,.82)}
+.final img{width:100%;height:100%;min-height:360px;object-fit:cover;display:block}
+.fb{padding:34px 32px 26px;display:flex;flex-direction:column}
+.fb .eye{margin-bottom:10px}
+.fb h2{margin:0;font:300 52px/1 var(--serif);letter-spacing:.06em;text-transform:uppercase}
+.fb .sub{color:var(--mute);margin:10px 0 22px}
+.fb .facts{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}
+.price{display:flex;align-items:baseline;gap:14px;margin:22px 0 22px;font:400 26px/1 var(--serif)}
+.price small{color:var(--gold2)}
+.fbt{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}.fbt>*{flex:1 1 auto}
+.note{color:var(--mute);font-size:11.5px;margin-top:14px}
+.contact{padding:30px 32px 26px;width:min(420px,calc(100vw - 32px))}
+.contact h2{margin:10px 0 8px;font:300 34px/1.05 var(--serif);letter-spacing:.06em;text-transform:uppercase}
+.contact p{color:var(--mute);margin:0 0 18px}
+.contact .line{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.contact .line a{color:var(--ink);text-decoration:none;font:400 18px/1.2 var(--serif)}
+.contact .line a:hover{color:var(--gold2)}
+.x{position:absolute;right:14px;top:12px;width:36px;height:36px;border-radius:50%;font:300 20px/1 var(--sans);color:var(--mute)}
+.x:hover{color:var(--ink)}
+@media (max-width:760px){
+ header{padding:16px 18px}.mark{font-size:14px;letter-spacing:.36em}
+ .copy{bottom:auto;top:112px;max-width:88vw}
+ .copy h1,.copy h2{font-size:34px}
+ .copy p{font-size:13.5px}
+ .card{top:auto;bottom:14px;transform:translateY(14px);right:12px;width:calc(100vw - 24px);padding:18px}
+ .card.on{transform:none}
+ .num{font-size:60px;margin:8px 0 0}
+ #sCard .dots,#sCard .facts{display:none}
+ .sname{font-size:22px;margin:8px 0 4px}
+ .hintS{margin-top:8px}
+ .pill{top:74px;left:18px;font-size:9px}
+ .final{grid-template-columns:minmax(0,1fr);max-height:calc(100svh - 32px);overflow:auto}
+ .final img{min-height:0;height:180px}
+ .fb{padding:22px}.fb h2{font-size:40px}
+}
+</style>
+<section class="modal glass fade ask" id="ask" role="dialog" aria-label="Is this your home?"><div class="eye caps">Villa 27 · NC Residency</div><h2>Is this your home?</h2><div class="r"><button class="gbtn" id="yes">Yes</button><button class="obtn" id="no">Not yet</button></div></section>
+<section class="modal fade final" id="final" role="dialog" aria-label="Villa 27 summary">
+  <img src="img/villa.jpg" alt="Front of Villa 27 at golden hour">
+  <div class="fb">
+    <div class="eye caps">Welcome home</div>
+    <h2>Villa 27</h2>
+    <div class="sub" id="fSub">Golf Place Vistas · Palm Vista Estate, Dubai</div>
+    <div class="facts"><div><small class="caps">Bedrooms</small>6</div><div><small class="caps">Built-up</small>8,531 ft²</div><div><small class="caps">View</small>Golf · Burj Khalifa</div><div><small class="caps">Burj Khalifa</small>14 km</div></div>
+    <div class="price">On request <small class="caps">Available</small></div>
+    <div class="fbt"><button class="gbtn" data-contact>Book a private viewing</button><button class="obtn" id="again">Start again</button></div>
+    <div class="note">Sample listing for this demo. Community, villa and prices are illustrative.</div>
+  </div>
+</section>
+<section class="modal glass fade contact" id="contact" role="dialog" aria-label="Contact NC Residency">
+  <button class="x" id="cx" aria-label="Close">×</button>
+  <div class="eye caps">Private viewings</div>
+  <h2>Visit Villa 27</h2>
+  <p>Tell us when you would like to see the villa and our team will arrange a private visit.</p>
+  <div class="line"><span class="caps" style="color:var(--mute)">Email</span><a href="mailto:viewings@ncresidency.example?subject=Private%20viewing%20-%20Villa%2027">viewings@ncresidency.example</a></div>
+  <div class="note">Placeholder contact for this demo.</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const STREETS=[
+ {name:'Golf Place Vistas',left:4,total:14,beds:'5–6',view:'Golf',price:'On request',d:[[300,300],[285,360],[310,410],[380,460],[470,505],[580,555],[700,600],[830,640],[980,675],[1130,705],[1290,728]]},
+ {name:'Palm Crescent',left:2,total:12,beds:'4–5',view:'Park',price:'AED 14.5M',d:[[470,255],[448,300],[450,345],[485,385],[545,410]]},
+ {name:'Lakeside Drive',left:3,total:12,beds:'5',view:'Lake',price:'AED 18.9M',d:[[845,262],[858,305],[880,345],[910,378],[955,400]]},
+ {name:'Fairway Row',left:1,total:10,beds:'6',view:'Golf',price:'On request',d:[[262,285],[246,340],[240,400],[255,452]]}
+];
+const CLIPS=['C01','C02','C03','C04','C05','C06','C07','C08','C09','C10','C11'];
+const STOPS=[
+ {p:0,lab:'Estate',eye:'Palm Vista Estate · Dubai',h:'Drop your pin.',s:'Choose a street, then scroll to fly down to it.'},
+ {p:2,lab:'Street',eye:'Your street',h:'The street that leads home.',s:'Palm-lined, quiet and minutes from the fairway.',hot:[.5,.62,'Drive to Villa 27']},
+ {p:3,lab:'Villa',eye:'Villa 27 · Available',h:'One door. An entire home.',s:'Six bedrooms across two light-filled floors.',hot:[.54,.63,'Enter the villa']},
+ {p:5,lab:'Hall',eye:'Entrance hall',h:'Arrive in light.',s:'A double-height hall and a floating walnut stair.',hot:[.56,.64,'Living room']},
+ {p:6,lab:'Living',eye:'Living room',h:'Open to the horizon.',s:'Floor-to-ceiling glass facing the golf course and Burj Khalifa.',hot:[.86,.6,'Dining room']},
+ {p:7,lab:'Dining',eye:'Dining room',h:'A table for every season.',s:'Seats ten, steps from the pool terrace.',hot:[.14,.3,'Kitchen']},
+ {p:8,lab:'Kitchen',eye:'Kitchen',h:'Marble and walnut.',s:'A Calacatta island and hand-finished joinery.',hot:[.84,.5,'Step outside']},
+ {p:9,lab:'Garden',eye:'Private garden',h:'Your own quiet water.',s:'An infinity pool and sun terrace facing the course.',hot:[.5,.47,'Golf course view']},
+ {p:10,lab:'View',eye:'Golf course view',h:'The view was designed first.',s:'An uninterrupted fairway all the way to the skyline.',hot:[.78,.34,'Look back at the villa']},
+ {p:11,lab:'Home',eye:'Villa 27',h:'',s:''}
+];
+const LAST=STOPS.length-1,RATE=1.5;
+const seg=k=>CLIPS.slice(STOPS[k-1].p,STOPS[k].p);
+let street=null,stop=0,busy=false,queue=0,cur=null,finalOpen=false;
+
+/* ---------- videos (streamed, like the first version) ---------- */
+const stage=$('stage'),map=$('map'),still=$('still'),V={};
+CLIPS.concat('C12').forEach(id=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='none';v.src='v/'+id+'.mp4';stage.insertBefore(v,still);V[id]=v});
+function warm(ids){ids.forEach(id=>{const v=V[id];if(v&&v.preload!=='auto'){v.preload='auto';v.load()}})}
+function warmAround(k){const ids=[];for(let j=k+1;j<=Math.min(LAST,k+2);j++)ids.push(...seg(j));warm(ids)}
+function show(v){if(cur===v)return;if(cur)cur.classList.remove('on');if(v){v.classList.add('on');map.classList.add('off')}cur=v}
+const fillEl=$('sFill');
+function playClip(id,base,span){
+  const v=V[id];
+  return new Promise(res=>{
+    let done=false;const fin=()=>{if(done)return;done=true;v.removeEventListener('ended',fin);v.removeEventListener('timeupdate',tick);res()};
+    const tick=()=>{if(v.duration)fillEl.style.height=((base+span*v.currentTime/v.duration)/LAST*100)+'%'};
+    v.addEventListener('ended',fin);v.addEventListener('timeupdate',tick);
+    const go=()=>{v.currentTime=0;v.playbackRate=RATE;v.addEventListener('playing',()=>{show(v);still.classList.remove('on')},{once:true});
+      const p=v.play();if(p)p.catch(()=>{show(v);fin()})};
+    if(v.readyState<1){v.preload='auto';v.load();v.addEventListener('loadedmetadata',go,{once:true})}else go();
+  });
+}
+function showEnd(id){
+  const v=V[id];
+  return new Promise(res=>{
+    const seek=()=>{v.pause();const T=Math.max(0,v.duration-.05);v.addEventListener('seeked',()=>{if(Math.abs(v.currentTime-T)<.3){show(v);still.classList.remove('on')}else{show(null)}res()},{once:true});v.currentTime=T};
+    if(v.readyState<1){v.preload='auto';v.load();v.addEventListener('loadedmetadata',seek,{once:true})}else seek();
+  });
+}
+
+/* ---------- map ---------- */
+const g=$('streets');
+STREETS.forEach((s,i)=>{const d='M'+s.d.map(p=>p.join(' ')).join(' L');
+  g.insertAdjacentHTML('beforeend',`<g class="st" data-i="${i}" tabindex="0" role="button" aria-label="Choose ${s.name}"><path class="gl" d="${d}"/><path class="ln" d="${d}"/><path class="hit" d="${d}"/></g>`)});
+g.querySelectorAll('.st').forEach(el=>el.style.setProperty('--len',el.querySelector('.ln').getTotalLength()));
+function countTo(el,to){const from=+el.textContent||0,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=String(Math.round(from+(to-from)*(1-(1-k)**3))).padStart(2,'0');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function fill(i){const s=STREETS[i];countTo($('sNum'),s.left);$('sLeft').textContent=s.left;$('sName').textContent=s.name;$('sBeds').textContent=s.beds;$('sView').textContent=s.view;$('sPrice').textContent=s.price;$('sDots').innerHTML=Array.from({length:s.total},(_,k)=>`<i class="${k<s.left?'a':''}"></i>`).join('')}
+function pick(i){
+  street=i;fill(i);endIntro();
+  g.querySelectorAll('.st').forEach(el=>{const on=+el.dataset.i===i;el.classList.toggle('sel',on);el.querySelectorAll('.ln,.gl').forEach(p=>{p.style.strokeDasharray=on?p.getTotalLength():'';p.style.strokeDashoffset=on?0:''})});
+  const p=g.querySelector(`.st[data-i="${i}"] .ln`),pt=p.getPointAtLength(p.getTotalLength()*.55),lab=STREETS[i].name,w=Math.max(160,lab.length*8.6+40),x=Math.min(1270-w/2,Math.max(w/2+10,pt.x));
+  $('pin').innerHTML=`<g transform="translate(${pt.x} ${pt.y})"><g class="drop"><circle r="16" fill="none" stroke="#e2c58a" stroke-width="1.2"/><circle r="5" fill="#e2c58a"/></g></g><g transform="translate(${x} ${pt.y-52})"><g class="drop"><rect x="${-w/2}" y="-22" width="${w}" height="38" rx="19" fill="rgba(14,13,12,.62)" stroke="rgba(245,239,230,.25)"/><text x="0" y="-7" text-anchor="middle" fill="#e2c58a" font-size="8.5" letter-spacing="2" font-family="Jost,Arial,sans-serif">YOUR STREET</text><text x="0" y="9" text-anchor="middle" fill="#f5efe6" font-size="14" font-family="Cormorant Garamond,Georgia,serif">${lab}</text></g></g>`;
+  $('sHint').hidden=true;$('fly').hidden=false;
+  const nm=STREETS[i].name;$('vStreet').textContent=nm;$('pStreet').textContent=nm;$('fSub').textContent=nm+' · Palm Vista Estate, Dubai';
+  warm(seg(1));render();
+}
+g.addEventListener('click',e=>{const el=e.target.closest('.st');if(el&&stop===0&&!busy)pick(+el.dataset.i)});
+g.addEventListener('keydown',e=>{const el=e.target.closest('.st');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+el.dataset.i)}});
+$('sPrev').onclick=()=>pick(((street??0)-1+STREETS.length)%STREETS.length);
+$('sNext').onclick=()=>pick(street===null?0:(street+1)%STREETS.length);
+
+/* intro drone loop that lands on the map */
+let intro=true;
+function endIntro(){if(!intro)return;intro=false;V.C12.pause();if(cur===V.C12){V.C12.classList.remove('on');cur=null}map.style.opacity='';map.classList.add('ready')}
+(async()=>{const v=V.C12;v.preload='auto';v.load();
+  const ok=await new Promise(r=>{const t=setTimeout(()=>r(false),2500);v.addEventListener('canplay',()=>{clearTimeout(t);r(true)},{once:true})});
+  if(ok&&intro){try{await v.play();if(intro){v.classList.add('on');cur=v;map.style.opacity=0}await new Promise(r=>v.addEventListener('ended',r,{once:true}))}catch(_){}}
+  endIntro();warm(seg(1));
+})();
+
+/* ---------- navigation ---------- */
+function hideCopy(){['copy','sCard','vCard','hot','pill','cue'].forEach(k=>$(k).classList.remove('on'))}
+async function forward(){
+  if(busy){if(stop+queue+1<LAST)queue=Math.min(queue+1,3);return}
+  if(stop>=LAST)return;
+  if(stop===0&&street===null)pick(0);
+  closeAll();busy=true;hideCopy();endIntro();
+  const k=stop+1,ids=seg(k);warm(ids);warmAround(k);
+  stageDims(false);
+  for(let n=0;n<ids.length;n++)await playClip(ids[n],stop+n/ids.length,1/ids.length);
+  stop=k;busy=false;render();
+  if(queue>0&&stop<LAST){queue--;forward()}else queue=0;
+}
+async function jump(k){
+  if(busy||k===stop)return;
+  if(k===stop+1)return forward();
+  closeAll();queue=0;hideCopy();
+  if(k===0){stop=0;show(null);still.classList.remove('on');map.classList.remove('off');render();return}
+  busy=true;still.src='img/s'+k+'.jpg';still.classList.add('on');
+  const ids=seg(k);warmAround(k);
+  await showEnd(ids[ids.length-1]);
+  stop=k;busy=false;render();
+}
+function back(){if(!busy&&stop>0)jump(stop-1)}
+function stageDims(on){stage.classList.toggle('blur',on)}
+
+/* ---------- ui for the current stop ---------- */
+$('strip').innerHTML=STOPS.map((s,i)=>`<button data-s="${i}" aria-label="${s.lab}"><img src="img/t${i}.jpg" alt=""><span class="caps">${s.lab}</span></button>`).join('');
+$('strip').addEventListener('click',e=>{const b=e.target.closest('button');if(b)jump(+b.dataset.s)});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{$('hdr').classList.remove('open');jump(+b.dataset.go)}));
+$('menuBtn').onclick=()=>$('hdr').classList.toggle('open');
+$('fly').onclick=forward;$('enter').onclick=forward;$('hot').onclick=forward;
+function toScreen(u,v){const sc=Math.max(innerWidth/1024,innerHeight/576),w=1024*sc,h=576*sc;return[(innerWidth-w)/2+u*w,(innerHeight-h)/2+v*h]}
+function place(){const s=STOPS[stop];if(!s||!s.hot)return;let[x,y]=toScreen(s.hot[0],s.hot[1]);const hot=$('hot');
+  x=Math.max(40,Math.min(innerWidth-40,x));y=Math.max(innerWidth<760?300:150,Math.min(innerHeight-(innerWidth<760?150:120),y));
+  hot.style.left=x+'px';hot.style.top=y+'px';hot.classList.toggle('flip',x>innerWidth*.62)}
+addEventListener('resize',place);
+function render(){
+  const st=STOPS[stop];
+  $('cEye').textContent=st.eye;$('cHead').textContent=st.h;$('cSub').textContent=st.s;
+  $('sNo').textContent=String(stop+1).padStart(2,'0');fillEl.style.height=(stop/LAST*100)+'%';
+  $('strip').querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.s===stop));
+  {let best=null;document.querySelectorAll('#menu [data-go]').forEach(b=>{b.classList.remove('cur');if(+b.dataset.go<=stop)best=b});if(best&&stop>0)best.classList.add('cur')}
+  if(busy)return;
+  $('copy').classList.toggle('on',!!st.h&&!finalOpen);
+  $('sCard').classList.toggle('on',stop===0);
+  $('cue').classList.toggle('on',stop===0&&street!==null);
+  $('vCard').classList.toggle('on',stop===2);
+  $('pill').classList.toggle('on',stop>=3&&stop<=8);
+  $('strip').classList.toggle('on',stop>0&&stop<LAST);
+  if(st.hot&&!(stop===2&&innerWidth<760)){$('hotTxt').textContent=st.hot[2];place();$('hot').classList.add('on')}else $('hot').classList.remove('on');
+  if(stop===LAST){stageDims(true);$('ask').classList.add('on')}
+}
+
+/* ---------- modals ---------- */
+function closeAll(){['ask','final','contact'].forEach(k=>$(k).classList.remove('on'));finalOpen=false;stageDims(false)}
+document.querySelectorAll('[data-contact]').forEach(b=>b.addEventListener('click',()=>{$('hdr').classList.remove('open');$('ask').classList.remove('on');$('contact').classList.add('on')}));
+$('cx').onclick=()=>$('contact').classList.remove('on');
+$('yes').onclick=()=>{$('ask').classList.remove('on');$('final').classList.add('on');finalOpen=true;$('copy').classList.remove('on')};
+const restart=()=>{closeAll();jump(0)};
+$('no').onclick=restart;$('again').onclick=restart;
+
+/* ---------- scroll, swipe and keys ---------- */
+let acc=0,lastWheel=0,coolUntil=0;
+addEventListener('wheel',e=>{
+  if(e.target.closest('.final,.contact'))return;e.preventDefault();
+  const now=performance.now();if(now-lastWheel>220)acc=0;lastWheel=now;acc+=e.deltaY;
+  if(now<coolUntil)return;
+  if(acc>45){acc=0;coolUntil=now+(busy?250:450);forward()}
+  else if(acc<-45){acc=0;coolUntil=now+700;back()}
+},{passive:false});
+let ty=null;
+addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(ty===null)return;const dy=ty-e.changedTouches[0].clientY;ty=null;if(e.target.closest('.final,.contact,.card,header'))return;if(dy>50)forward();else if(dy<-50)back()},{passive:true});
+addEventListener('keydown',e=>{if(['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();forward()}
+  if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();back()}
+  if(e.key==='Escape')closeAll()});
+/* iOS paints seeked frames only after a play has started */
+addEventListener('touchstart',()=>{CLIPS.forEach(id=>{const v=V[id];if(v.preload==='auto'&&v.paused&&!v.classList.contains('on')){const p=v.play();if(p)p.then(()=>v.pause()).catch(()=>{})}})},{passive:true,once:true});
+
+fill(0);$('sNum').textContent='00';countTo($('sNum'),STREETS[0].left);
+render();
+}
+</script>
+</body>
+</html>

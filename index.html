@@ -37,9 +37,10 @@ footer{margin-top:48px;color:var(--mute);font-size:13px}
 {
 // Add each new project here: folder name, title, one line, thumbnail image (inside the project folder), background image
 const PROJECTS=[
-  {dir:'kathiyawadi-pizza',title:'Kathiyawadi Pizza',text:'Build your own pizza: swirl the sauce, drag toppings, bake it in the box and get the bill.',img:'img/baked.webp',bg:'img/table.jpg'}
+  {dir:'kathiyawadi-pizza',title:'Kathiyawadi Pizza',text:'Build your own pizza: swirl the sauce, drag toppings, bake it in the box and get the bill.',img:'img/baked.webp',bg:'img/table.jpg'},
+  {dir:'360realestatev1',title:'NC Residency',text:'A cinematic villa tour: drop a pin, fly down to the street and scroll through Villa 27 room by room.',img:'img/s2.jpg',bg:'img/hero.jpg',cover:true}
 ];
-document.getElementById('grid').innerHTML=PROJECTS.map(p=>`<a class="card" href="${p.dir}/"><div class="thumb" style="background-image:url('${p.dir}/${p.bg}')"><img src="${p.dir}/${p.img}" alt=""></div><div class="body"><h2>${p.title}</h2><p>${p.text}</p></div></a>`).join('');
+document.getElementById('grid').innerHTML=PROJECTS.map(p=>`<a class="card" href="${p.dir}/"><div class="thumb" style="background-image:url('${p.dir}/${p.bg}')">${p.cover?'':`<img src="${p.dir}/${p.img}" alt="">`}</div><div class="body"><h2>${p.title}</h2><p>${p.text}</p></div></a>`).join('');
 }
 </script>
 </body>
