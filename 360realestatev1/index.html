@@ -41,7 +41,7 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--gold);outline-offse
 #map.ready svg{opacity:1}
 #map.off{opacity:0;pointer-events:none}
 #shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,7,6,.62) 0,rgba(8,7,6,.12) 20%,transparent 45%,transparent 60%,rgba(8,7,6,.55) 100%),linear-gradient(90deg,rgba(8,7,6,.5) 0,transparent 45%)}
-#stage.blur video.on{filter:blur(16px) brightness(.6);transition:filter .9s}
+#stage.blur video.on,#stage.blur #still.on{filter:blur(16px) brightness(.6);transition:filter .9s}
 .st{cursor:pointer}
 .st .hit{stroke:transparent;stroke-width:36;fill:none}
 .st .ln{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-dasharray:1 8;opacity:0;transition:opacity .3s}
@@ -202,7 +202,25 @@ nav.menu button:hover,nav.menu button.cur{color:var(--gold2)}
 .price small{color:var(--gold2)}
 .fbt{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}.fbt>*{flex:1 1 auto}
 .note{color:var(--mute);font-size:11.5px;margin-top:14px}
-.contact{padding:30px 32px 26px;width:min(420px,calc(100vw - 32px))}
+.contact{padding:30px 32px 26px;width:min(440px,calc(100vw - 32px));max-height:calc(100svh - 32px);overflow:auto}
+.fld{display:block;margin-bottom:14px}
+.fld span{display:block;color:var(--mute);margin-bottom:6px}
+.fld input{width:100%;height:46px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:300 16px/1 var(--sans);outline:none;transition:border-color .2s,background .2s}
+.fld input::placeholder{color:rgba(245,239,230,.35)}
+.fld input:focus{border-color:var(--gold);background:rgba(255,255,255,.07)}
+.fld.bad input{border-color:#e08a6d}
+.fld em{display:block;min-height:0;font-style:normal;font-size:12px;color:#f0a58a;margin-top:5px}
+.fld em:empty{display:none}
+.wa{display:flex;align-items:center;gap:14px;width:100%;margin-top:20px;padding:12px 18px;border-radius:999px;background:#25d366;color:#08311a;text-decoration:none;transition:background .2s,transform .2s}
+.wa:hover{background:#2be070;transform:translateY(-1px)}
+.wa svg{width:30px;height:30px;flex:none}
+.wa b{display:block;font:500 12px/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase}
+.wa small{display:block;font:400 12.5px/1.3 var(--sans);opacity:.8;margin-top:2px}
+.formnote{font-size:12.5px;color:#f0a58a;margin-top:10px;min-height:0}
+.formnote:empty{display:none}
+.contact a.obtn{color:var(--ink);text-decoration:none}
+.r2{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.r2>*{flex:1 1 auto}
+#cDone h2 span{color:var(--gold2)}
 .contact h2{margin:10px 0 8px;font:300 34px/1.05 var(--serif);letter-spacing:.06em;text-transform:uppercase}
 .contact p{color:var(--mute);margin:0 0 18px}
 .contact .line{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
@@ -240,13 +258,26 @@ nav.menu button:hover,nav.menu button.cur{color:var(--gold2)}
     <div class="note">Sample listing for this demo. Community, villa and prices are illustrative.</div>
   </div>
 </section>
-<section class="modal glass fade contact" id="contact" role="dialog" aria-label="Contact NC Residency">
+<section class="modal glass fade contact" id="contact" role="dialog" aria-label="Book a private viewing">
   <button class="x" id="cx" aria-label="Close">×</button>
-  <div class="eye caps">Private viewings</div>
-  <h2>Visit Villa 27</h2>
-  <p>Tell us when you would like to see the villa and our team will arrange a private visit.</p>
-  <div class="line"><span class="caps" style="color:var(--mute)">Email</span><a href="mailto:viewings@ncresidency.example?subject=Private%20viewing%20-%20Villa%2027">viewings@ncresidency.example</a></div>
-  <div class="note">Placeholder contact for this demo.</div>
+  <div id="cForm">
+    <div class="eye caps">Private viewings</div>
+    <h2>Visit Villa 27</h2>
+    <p>Leave your details and continue on WhatsApp. Our team will confirm a time for your private visit.</p>
+    <form id="lead" novalidate>
+      <label class="fld"><span class="caps">Full name</span><input id="fName" name="name" autocomplete="name" required placeholder="Your full name"><em></em></label>
+      <label class="fld"><span class="caps">Email</span><input id="fEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com"><em></em></label>
+      <label class="fld"><span class="caps">Phone</span><input id="fPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+971 50 123 4567"><em></em></label>
+      <a class="wa" id="waBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3.2A12.7 12.7 0 0 0 5.1 22.4L3.3 28.8l6.6-1.7A12.7 12.7 0 1 0 16 3.2Zm0 23.2c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.5 10.5 0 1 1 16 26.4Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.6 8.6 0 0 1-4.3-3.7c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8.6-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5-.3-.2-.6-.4Z"/></svg><span><b>Send on WhatsApp</b><small>Our team replies on WhatsApp</small></span></a>
+      <div class="formnote" id="waNote"></div>
+    </form>
+  </div>
+  <div id="cDone" hidden>
+    <div class="eye caps">Almost done</div>
+    <h2>Thank you, <span id="dName"></span></h2>
+    <p>WhatsApp has opened with your request for Villa 27. Press <b style="color:var(--ink);font-weight:400">send</b> in WhatsApp and our team will reply there to arrange your visit.</p>
+    <div class="r2"><a class="obtn" id="waAgain" href="#" target="_blank" rel="noopener">Open WhatsApp again</a><button class="obtn" id="cClose">Close</button></div>
+  </div>
 </section>
 
 <script>
@@ -371,7 +402,7 @@ async function jump(k){
   want=null;const my=++token;playing=false;busy=true;
   closeAll();hideCopy();
   if(k===0){stop=0;busy=false;show(null);still.classList.remove('on');map.classList.remove('off');render();return}
-  still.src='img/s'+k+'.jpg';still.classList.add('on');show(null);
+  still.src='img/s'+k+'.jpg';still.classList.add('on');show(null);map.classList.add('off');
   stop=k;render(true);
   const ids=seg(k);warmAround(k);
   await showEnd(ids[ids.length-1],my);
@@ -412,8 +443,45 @@ function render(soft){
 
 /* ---------- modals ---------- */
 function closeAll(){['ask','final','contact'].forEach(k=>$(k).classList.remove('on'));finalOpen=false;stageDims(false)}
-document.querySelectorAll('[data-contact]').forEach(b=>b.addEventListener('click',()=>{$('hdr').classList.remove('open');$('ask').classList.remove('on');$('contact').classList.add('on')}));
-$('cx').onclick=()=>$('contact').classList.remove('on');
+/* booking: the summary card fades out, then the form fades in */
+const WA_NUMBER='919429945093';            /* your WhatsApp number with country code, digits only, e.g. 971501234567 */
+let fromFinal=false;
+function openContact(){
+  $('hdr').classList.remove('open');$('ask').classList.remove('on');
+  fromFinal=$('final').classList.contains('on');
+  const go=()=>{$('cForm').hidden=false;$('cDone').hidden=true;$('contact').classList.add('on');setTimeout(()=>$('fName').focus(),350)};
+  if(fromFinal){$('final').classList.remove('on');setTimeout(go,420)}else go();
+}
+function closeContact(){$('contact').classList.remove('on');if(fromFinal&&finalOpen)setTimeout(()=>$('final').classList.add('on'),420)}
+document.querySelectorAll('[data-contact]').forEach(b=>b.addEventListener('click',openContact));
+$('cx').onclick=closeContact;$('cClose').onclick=closeContact;
+const F={name:$('fName'),email:$('fEmail'),phone:$('fPhone')};
+function check(){
+  const v={name:F.name.value.trim(),email:F.email.value.trim(),phone:F.phone.value.trim()},err={};
+  if(v.name.length<2)err.name='Please enter your full name';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email))err.email='Please enter a valid email';
+  if(v.phone.replace(/\D/g,'').length<7)err.phone='Please enter a phone number with country code';
+  return{v,err};
+}
+function waHref(v){
+  const st=STREETS[street??0].name;
+  const msg=`Hello NC Residency,\n\nI would like to book a private viewing of Villa 27, ${st}, Palm Vista Estate.\n\nName: ${v.name}\nEmail: ${v.email}\nPhone: ${v.phone}\n\nPlease let me know the available times. Thank you.`;
+  return 'https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
+}
+function sync(){const{v}=check();const h=waHref(v);$('waBtn').href=h;$('waAgain').href=h}
+Object.entries(F).forEach(([k,el])=>el.addEventListener('input',()=>{const l=el.closest('.fld');l.classList.remove('bad');l.querySelector('em').textContent='';sync()}));
+sync();
+$('waBtn').addEventListener('click',e=>{
+  const{v,err}=check();
+  Object.entries(F).forEach(([k,el])=>{const l=el.closest('.fld');l.classList.toggle('bad',!!err[k]);l.querySelector('em').textContent=err[k]||''});
+  if(Object.keys(err).length){e.preventDefault();F[Object.keys(err)[0]].focus();return}
+  if(!WA_NUMBER){e.preventDefault();$('waNote').textContent='The WhatsApp number for this demo has not been added yet.';return}
+  $('waNote').textContent='';
+  $('dName').textContent=v.name.split(' ')[0];
+  setTimeout(()=>{$('cForm').hidden=true;$('cDone').hidden=false},250);
+});
+$('lead').addEventListener('submit',e=>{e.preventDefault();$('waBtn').click()});
+
 $('yes').onclick=()=>{$('ask').classList.remove('on');$('final').classList.add('on');finalOpen=true;$('copy').classList.remove('on')};
 const restart=()=>{closeAll();jump(0)};
 $('no').onclick=restart;$('again').onclick=restart;
@@ -432,9 +500,9 @@ addEventListener('wheel',e=>{
 let ty=null;
 addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
 addEventListener('touchend',e=>{if(ty===null)return;const dy=ty-e.changedTouches[0].clientY;ty=null;if(e.target.closest('.final,.contact,.card,header'))return;if(dy>50)next();else if(dy<-50)back()},{passive:true});
-addEventListener('keydown',e=>{if(['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();if(!e.repeat)next()}
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();if(!e.repeat)next()}
   if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();if(!e.repeat)back()}
-  if(e.key==='Escape')closeAll()});
+  if(e.key==='Escape'){if($('contact').classList.contains('on'))closeContact();else closeAll()}});
 /* iOS paints seeked frames only after a play has started */
 addEventListener('touchstart',()=>{CLIPS.forEach(id=>{const v=V[id];if(v.preload==='auto'&&v.paused&&!v.classList.contains('on')){const p=v.play();if(p)p.then(()=>v.pause()).catch(()=>{})}})},{passive:true,once:true});
 
