@@ -273,31 +273,48 @@ const STOPS=[
 ];
 const LAST=STOPS.length-1,RATE=1.5;
 const seg=k=>CLIPS.slice(STOPS[k-1].p,STOPS[k].p);
-let street=null,stop=0,busy=false,queue=0,cur=null,finalOpen=false;
+let street=null,stop=0,busy=false,cur=null,finalOpen=false;
 
 /* ---------- videos (streamed, like the first version) ---------- */
 const stage=$('stage'),map=$('map'),still=$('still'),V={};
 CLIPS.concat('C12').forEach(id=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='none';v.src='v/'+id+'.mp4';stage.insertBefore(v,still);V[id]=v});
-function warm(ids){ids.forEach(id=>{const v=V[id];if(v&&v.preload!=='auto'){v.preload='auto';v.load()}})}
+/* loading: next rooms first, then the rest of the tour in order, one clip at a time */
+const warmed=new Set();
+function warm(ids){ids.forEach(id=>{const v=V[id];if(v&&!warmed.has(id)){warmed.add(id);v.preload='auto';v.load()}})}
 function warmAround(k){const ids=[];for(let j=k+1;j<=Math.min(LAST,k+2);j++)ids.push(...seg(j));warm(ids)}
+const full=v=>v.duration&&v.buffered.length&&v.buffered.end(v.buffered.length-1)>=v.duration-.3;
+setInterval(()=>{ /* background: when the clips already asked for are buffered, start the next one */
+  const pending=[...warmed].filter(id=>!full(V[id]));if(pending.length>1)return;
+  const next=CLIPS.find(id=>!warmed.has(id));if(next)warm([next]);
+},600);
 function show(v){if(cur===v)return;if(cur)cur.classList.remove('on');if(v){v.classList.add('on');map.classList.add('off')}cur=v}
 const fillEl=$('sFill');
-function playClip(id,base,span){
+let token=0;
+/* play one clip; resolves true when it ends, false if it was interrupted */
+function playClip(id,base,span,my){
   const v=V[id];
   return new Promise(res=>{
-    let done=false;const fin=()=>{if(done)return;done=true;v.removeEventListener('ended',fin);v.removeEventListener('timeupdate',tick);res()};
+    let done=false;
+    const fin=ok=>{if(done)return;done=true;v.removeEventListener('ended',end);v.removeEventListener('timeupdate',tick);clearInterval(watch);res(ok)};
+    const end=()=>fin(true);
     const tick=()=>{if(v.duration)fillEl.style.height=((base+span*v.currentTime/v.duration)/LAST*100)+'%'};
-    v.addEventListener('ended',fin);v.addEventListener('timeupdate',tick);
-    const go=()=>{v.currentTime=0;v.playbackRate=RATE;v.addEventListener('playing',()=>{show(v);still.classList.remove('on')},{once:true});
-      const p=v.play();if(p)p.catch(()=>{show(v);fin()})};
-    if(v.readyState<1){v.preload='auto';v.load();v.addEventListener('loadedmetadata',go,{once:true})}else go();
+    const watch=setInterval(()=>{if(my!==token){v.pause();fin(false)}},60);
+    v.addEventListener('ended',end);v.addEventListener('timeupdate',tick);
+    const go=()=>{if(my!==token)return fin(false);
+      v.currentTime=0;v.playbackRate=RATE;
+      v.addEventListener('playing',()=>{if(my===token){show(v);still.classList.remove('on')}},{once:true});
+      const p=v.play();if(p)p.catch(()=>{show(v);fin(true)})};
+    if(v.readyState<1){warm([id]);v.addEventListener('loadedmetadata',go,{once:true})}else go();
   });
 }
-function showEnd(id){
+/* show the last frame of a clip (used for jumps); the room's still covers until it is ready */
+function showEnd(id,my){
   const v=V[id];
   return new Promise(res=>{
-    const seek=()=>{v.pause();const T=Math.max(0,v.duration-.05);v.addEventListener('seeked',()=>{if(Math.abs(v.currentTime-T)<.3){show(v);still.classList.remove('on')}else{show(null)}res()},{once:true});v.currentTime=T};
-    if(v.readyState<1){v.preload='auto';v.load();v.addEventListener('loadedmetadata',seek,{once:true})}else seek();
+    const seek=()=>{if(my!==token)return res(false);v.pause();const T=Math.max(0,v.duration-.05);
+      v.addEventListener('seeked',()=>{if(my!==token)return res(false);if(Math.abs(v.currentTime-T)<.3){show(v);still.classList.remove('on')}else show(null);res(true)},{once:true});
+      v.currentTime=T};
+    if(v.readyState<1){warm([id]);v.addEventListener('loadedmetadata',seek,{once:true})}else seek();
   });
 }
 
@@ -333,28 +350,36 @@ function endIntro(){if(!intro)return;intro=false;V.C12.pause();if(cur===V.C12){V
 
 /* ---------- navigation ---------- */
 function hideCopy(){['copy','sCard','vCard','hot','pill','cue'].forEach(k=>$(k).classList.remove('on'))}
+let playing=false,want=null;
+/* move forward one room; a second request during playback lines up exactly one more */
+function next(){if(finalOpen)return;if(playing){if(stop+1<LAST)want='next';return}forward()}
 async function forward(){
-  if(busy){if(stop+queue+1<LAST)queue=Math.min(queue+1,3);return}
   if(stop>=LAST)return;
   if(stop===0&&street===null)pick(0);
-  closeAll();busy=true;hideCopy();endIntro();
-  const k=stop+1,ids=seg(k);warm(ids);warmAround(k);
-  stageDims(false);
-  for(let n=0;n<ids.length;n++)await playClip(ids[n],stop+n/ids.length,1/ids.length);
-  stop=k;busy=false;render();
-  if(queue>0&&stop<LAST){queue--;forward()}else queue=0;
+  closeAll();endIntro();hideCopy();stageDims(false);
+  const my=++token,from=stop,k=stop+1,ids=seg(k);playing=true;busy=true;
+  warm(ids);warmAround(k);
+  for(let n=0;n<ids.length;n++){const ok=await playClip(ids[n],from+n/ids.length,1/ids.length,my);if(!ok)return}
+  if(my!==token)return;
+  stop=k;playing=false;busy=false;render();
+  if(want==='next'&&stop<LAST){want=null;forward()}else want=null;
 }
+/* go straight to any room, interrupting whatever is playing */
 async function jump(k){
-  if(busy||k===stop)return;
-  if(k===stop+1)return forward();
-  closeAll();queue=0;hideCopy();
-  if(k===0){stop=0;show(null);still.classList.remove('on');map.classList.remove('off');render();return}
-  busy=true;still.src='img/s'+k+'.jpg';still.classList.add('on');
+  if(k===stop&&!playing)return;
+  if(k===stop+1&&!playing)return forward();
+  want=null;const my=++token;playing=false;busy=true;
+  closeAll();hideCopy();
+  if(k===0){stop=0;busy=false;show(null);still.classList.remove('on');map.classList.remove('off');render();return}
+  still.src='img/s'+k+'.jpg';still.classList.add('on');show(null);
+  stop=k;render(true);
   const ids=seg(k);warmAround(k);
-  await showEnd(ids[ids.length-1]);
-  stop=k;busy=false;render();
+  await showEnd(ids[ids.length-1],my);
+  if(my!==token)return;
+  busy=false;render();
 }
-function back(){if(!busy&&stop>0)jump(stop-1)}
+function back(){if(playing){jump(stop);return}if(stop>0)jump(stop-1)}
+
 function stageDims(on){stage.classList.toggle('blur',on)}
 
 /* ---------- ui for the current stop ---------- */
@@ -362,19 +387,19 @@ $('strip').innerHTML=STOPS.map((s,i)=>`<button data-s="${i}" aria-label="${s.lab
 $('strip').addEventListener('click',e=>{const b=e.target.closest('button');if(b)jump(+b.dataset.s)});
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{$('hdr').classList.remove('open');jump(+b.dataset.go)}));
 $('menuBtn').onclick=()=>$('hdr').classList.toggle('open');
-$('fly').onclick=forward;$('enter').onclick=forward;$('hot').onclick=forward;
+$('fly').onclick=next;$('enter').onclick=next;$('hot').onclick=next;
 function toScreen(u,v){const sc=Math.max(innerWidth/1024,innerHeight/576),w=1024*sc,h=576*sc;return[(innerWidth-w)/2+u*w,(innerHeight-h)/2+v*h]}
 function place(){const s=STOPS[stop];if(!s||!s.hot)return;let[x,y]=toScreen(s.hot[0],s.hot[1]);const hot=$('hot');
   x=Math.max(40,Math.min(innerWidth-40,x));y=Math.max(innerWidth<760?300:150,Math.min(innerHeight-(innerWidth<760?150:120),y));
   hot.style.left=x+'px';hot.style.top=y+'px';hot.classList.toggle('flip',x>innerWidth*.62)}
 addEventListener('resize',place);
-function render(){
+function render(soft){
   const st=STOPS[stop];
   $('cEye').textContent=st.eye;$('cHead').textContent=st.h;$('cSub').textContent=st.s;
   $('sNo').textContent=String(stop+1).padStart(2,'0');fillEl.style.height=(stop/LAST*100)+'%';
   $('strip').querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.s===stop));
   {let best=null;document.querySelectorAll('#menu [data-go]').forEach(b=>{b.classList.remove('cur');if(+b.dataset.go<=stop)best=b});if(best&&stop>0)best.classList.add('cur')}
-  if(busy)return;
+  if(busy&&!soft)return;
   $('copy').classList.toggle('on',!!st.h&&!finalOpen);
   $('sCard').classList.toggle('on',stop===0);
   $('cue').classList.toggle('on',stop===0&&street!==null);
@@ -394,19 +419,21 @@ const restart=()=>{closeAll();jump(0)};
 $('no').onclick=restart;$('again').onclick=restart;
 
 /* ---------- scroll, swipe and keys ---------- */
-let acc=0,lastWheel=0,coolUntil=0;
+/* one scroll gesture = one room; the trailing momentum of a trackpad or smooth wheel is ignored */
+let gesture=false,gTimer=0,gAcc=0;
 addEventListener('wheel',e=>{
   if(e.target.closest('.final,.contact'))return;e.preventDefault();
-  const now=performance.now();if(now-lastWheel>220)acc=0;lastWheel=now;acc+=e.deltaY;
-  if(now<coolUntil)return;
-  if(acc>45){acc=0;coolUntil=now+(busy?250:450);forward()}
-  else if(acc<-45){acc=0;coolUntil=now+700;back()}
+  clearTimeout(gTimer);gTimer=setTimeout(()=>{gesture=false;gAcc=0},320);
+  if(gesture)return;
+  gAcc+=e.deltaY;
+  if(gAcc>18){gesture=true;next()}
+  else if(gAcc<-18){gesture=true;back()}
 },{passive:false});
 let ty=null;
 addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
-addEventListener('touchend',e=>{if(ty===null)return;const dy=ty-e.changedTouches[0].clientY;ty=null;if(e.target.closest('.final,.contact,.card,header'))return;if(dy>50)forward();else if(dy<-50)back()},{passive:true});
-addEventListener('keydown',e=>{if(['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();forward()}
-  if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();back()}
+addEventListener('touchend',e=>{if(ty===null)return;const dy=ty-e.changedTouches[0].clientY;ty=null;if(e.target.closest('.final,.contact,.card,header'))return;if(dy>50)next();else if(dy<-50)back()},{passive:true});
+addEventListener('keydown',e=>{if(['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();if(!e.repeat)next()}
+  if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();if(!e.repeat)back()}
   if(e.key==='Escape')closeAll()});
 /* iOS paints seeked frames only after a play has started */
 addEventListener('touchstart',()=>{CLIPS.forEach(id=>{const v=V[id];if(v.preload==='auto'&&v.paused&&!v.classList.contains('on')){const p=v.play();if(p)p.then(()=>v.pause()).catch(()=>{})}})},{passive:true,once:true});
