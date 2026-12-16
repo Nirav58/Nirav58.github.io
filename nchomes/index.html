@@ -362,12 +362,12 @@ const ICON={
  int:`<svg class="ic" viewBox="0 0 104 70" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><path d="M10 54 52 66l42-12"/><path d="M10 54V20l42-12v26"/><path d="M94 54V20L52 8"/><path d="M52 34 10 46"/><path d="M52 34l42 12"/><path d="M66 40l14 4-6 3-14-4z"/><path d="M68 46v6M78 49v5"/><path d="M80 20v10"/><circle cx="80" cy="32" r="2"/><path class="af" d="M16 50l22-6V20l-8 2v20l-14 4z"/><path ${A} d="M16 50l4-1v-4l4-1v-4l4-1v-4l4-1v-4l4-1v-4l2-1"/><path ${A} d="M16 46l22-26"/></svg>`,
  fac:`<svg class="ic" viewBox="0 0 104 70" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 62h96"/><path d="M10 34 28 16l18 18"/><path d="M13 31v31h30V31"/><path d="M46 30 68 10l24 20"/><path d="M50 26v36h38V26"/><ellipse cx="9" cy="60" rx="6" ry="3"/><ellipse cx="96" cy="60" rx="5" ry="3"/><path class="af" d="M19 36h18v26H19zM56 30h26v32H56z"/><path ${A} d="M19 36h18v26H19zM25 36v26M31 36v26"/><path ${A} d="M56 30h26v32H56zM62.5 30v32M69 30v32M75.5 30v32M56 46h26"/></svg>`};
 const SVC=[
- {k:'whole',t:'Whole-home renovations',d:'We redesign the layout, manage the build and finish every room, so you deal with one team from start to end.',img:'img/living.jpg',tag:'Living room, rebuilt',kx:'-3%',ky:'-2%'},
- {k:'ext',t:'Home extensions',d:'Glass garden rooms, kitchen-diners and second storeys that add space without losing the garden.',img:'img/extension.jpg',tag:'Glass garden-room extension',kx:'3%',ky:'-1%'},
- {k:'int',t:'Interior design',d:'Kitchens, living spaces and bathrooms planned around light, storage and natural materials.',img:'img/kitchen.jpg',tag:'Stone and teak kitchen',kx:'-2%',ky:'2%'},
- {k:'fac',t:'Façade upgrades',d:'New cladding, glazing, roofs and landscaping that change how your home looks from the street.',img:'img/garden-hd.jpg',tag:'New façade and garden',kx:'2.5%',ky:'1.5%'}];
+ {k:'whole',t:'Whole-home renovations',d:'We redesign the layout, manage the build and finish every room, so you deal with one team from start to end.',vid:'v/s1.mp4',pos:'45% 50%',img:'v/s1.jpg',tag:'Living room, rebuilt',kx:'-3%',ky:'-2%'},
+ {k:'ext',t:'Home extensions',d:'Glass garden rooms, kitchen-diners and second storeys that add space without losing the garden.',vid:'v/s2.mp4',pos:'50% 50%',img:'v/s2.jpg',tag:'Glass garden-room extension',kx:'3%',ky:'-1%'},
+ {k:'int',t:'Interior design',d:'Kitchens, living spaces and bathrooms planned around light, storage and natural materials.',vid:'v/s3.mp4',pos:'50% 50%',img:'v/s3.jpg',tag:'Stone and teak kitchen',kx:'-2%',ky:'2%'},
+ {k:'fac',t:'Façade upgrades',d:'New cladding, glazing, roofs and landscaping that change how your home looks from the street.',vid:'v/s4.mp4',pos:'74% 50%',img:'v/s4.jpg',tag:'New façade and garden',kx:'2.5%',ky:'1.5%'}];
 $('acc').innerHTML=SVC.map((s,i)=>`<div class="item${i?'':' open'}" data-i="${i}"><button aria-expanded="${!i}">${ICON[s.k]}<h3>${s.t}</h3><span class="pm"></span></button><div class="body"><div><p>${s.d}</p><a href="#contact" data-type="${i}">Plan this service →</a></div></div></div>`).join('');
-$('pics').insertAdjacentHTML('afterbegin',SVC.map((s,i)=>`<div class="sl${i?'':' on'}"><div class="mv">${s.vid?`<video src="${s.vid}" poster="${s.img}" muted loop playsinline preload="${i?'none':'auto'}" aria-label="${s.tag}"></video>`:`<img src="${s.img}" alt="${s.tag}" loading="lazy" style="--kx:${s.kx};--ky:${s.ky}">`}</div></div>`).join(''));
+$('pics').insertAdjacentHTML('afterbegin',SVC.map((s,i)=>`<div class="sl${i?'':' on'}"><div class="mv">${s.vid?`<video data-src="${s.vid}" poster="${s.img}" muted loop playsinline preload="none" aria-label="${s.tag}" style="object-position:${s.pos}"></video>`:`<img src="${s.img}" alt="${s.tag}" loading="lazy" style="--kx:${s.kx};--ky:${s.ky}">`}</div></div>`).join(''));
 const slides=[...document.querySelectorAll('#pics .sl')];
 const tagSet=i=>{$('picTag').innerHTML=SVC[i].tag+' <span aria-hidden="true">↗</span>'};tagSet(0);
 let curSvc=0;
@@ -375,7 +375,7 @@ function showSvc(i){if(i===curSvc)return;const old=slides[curSvc];
   slides.forEach((sl,j)=>{if(j!==curSvc&&j!==i)sl.classList.remove('prev','on')});
   old.classList.remove('on');old.classList.add('prev');
   const nu=slides[i];nu.classList.remove('prev');void nu.offsetWidth;nu.classList.add('on');
-  const v=nu.querySelector('video');if(v){v.currentTime=0;v.play().catch(()=>{})}
+  const v=nu.querySelector('video');if(v){feed(v);try{v.currentTime=0}catch(e){}v.play().catch(()=>{})}
   $('picTag').style.opacity=0;setTimeout(()=>{tagSet(i);$('picTag').style.opacity=1},500);
   setTimeout(()=>{if(!old.classList.contains('on')){old.classList.remove('prev');const ov=old.querySelector('video');if(ov)ov.pause()}},1150);
   curSvc=i}
@@ -389,7 +389,13 @@ $('acc').addEventListener('click',e=>{
 /* ---------- scroll reveals ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'});
 document.querySelectorAll('[data-r],[data-rl]').forEach(el=>io.observe(el));
-{const v=slides[0].querySelector('video');if(v)v.play().catch(()=>{})}
+/* service clips: load only when the section is near, first clip first, then the rest one by one */
+const vids=slides.map(sl=>sl.querySelector('video'));
+function feed(v){if(v&&!v.src){v.src=v.dataset.src;v.preload='auto'}}
+function warmNext(){const v=vids.find(x=>x&&!x.src);if(!v)return;feed(v);v.addEventListener('canplaythrough',warmNext,{once:true});setTimeout(warmNext,6000)}
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();const v=vids[curSvc];feed(v);v.play().catch(()=>{});v.addEventListener('canplaythrough',warmNext,{once:true});setTimeout(warmNext,6000)}},{rootMargin:'0px 0px 60% 0px'}).observe($('pics'));
+/* pause the playing clip when the box is off screen */
+new IntersectionObserver(es=>{const v=vids[curSvc];if(!v||!v.src)return;es[0].isIntersecting?v.play().catch(()=>{}):v.pause()}).observe($('pics'));
 
 /* ---------- WhatsApp lead ---------- */
 const WA='919429945093',F={name:$('fName'),email:$('fEmail'),phone:$('fPhone')};
