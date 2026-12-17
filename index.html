@@ -3,45 +3,112 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nirav Desai – Projects</title>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<title>Nirav Desai – Web projects</title>
+<meta name="description" content="Interactive websites by Nirav Desai: a pizza builder, a cinematic villa tour, a 3D renovation studio and more.">
+<meta property="og:title" content="Nirav Desai – Web projects">
+<meta property="og:description" content="Interactive websites, built one project at a time.">
+<meta property="og:image" content="https://nirav58.github.io/thumbs/nchomes.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#efedea,#141414);--card:light-dark(#fff,#1f1f1f);--ink:light-dark(#151515,#f1efec);--mute:light-dark(#6b6762,#a29e98);--line:light-dark(#e2ddd6,#33312e);--red:#c8102e}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
-main{max-width:1100px;margin:0 auto;padding:48px clamp(16px,4vw,40px) 64px}
-h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(48px,9vw,110px);line-height:.92;margin:0 0 12px;text-transform:uppercase}
-h1 span{color:var(--red)}
-.lead{color:var(--mute);margin:0 0 40px;max-width:520px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
-a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .2s,box-shadow .2s}
-a.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.12)}
-a.card:focus-visible{outline:3px solid var(--red);outline-offset:3px}
-.thumb{aspect-ratio:16/10;background:#16202b center/cover;display:grid;place-items:center}
-.thumb img{width:62%;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5))}
-.body{padding:14px 16px 16px}
-.body h2{margin:0 0 4px;font-size:18px}
-.body p{margin:0;color:var(--mute);font-size:14px}
-footer{margin-top:48px;color:var(--mute);font-size:13px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--bg:#0e0e0d;--card:#171716;--ink:#f3f1ec;--mute:#9a968e;--line:#2a2927;--acc:#e8b26a;--sans:"Inter Tight","Helvetica Neue",Arial,sans-serif;--serif:"Instrument Serif",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+main{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+header{display:flex;justify-content:space-between;align-items:center;padding:26px 0;font-size:14px;color:var(--mute)}
+header b{color:var(--ink);font-weight:500;letter-spacing:.02em}
+header .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#5fd47a;margin-right:8px;box-shadow:0 0 0 4px rgba(95,212,122,.15)}
+.hero{padding:clamp(48px,10vh,110px) 0 clamp(40px,7vh,72px)}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:24px;height:1px;background:var(--acc)}
+h1{font-weight:400;font-size:clamp(46px,8vw,112px);line-height:.98;letter-spacing:-.035em;margin:20px 0 0;max-width:11ch}
+h1 em{font-family:var(--serif);font-style:italic;letter-spacing:-.01em;color:var(--acc)}
+.sub{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px;margin-top:34px}
+.sub p{margin:0;color:var(--mute);font-size:18px;max-width:460px}
+.stats{display:flex;gap:34px}
+.stats div{font-size:13px;color:var(--mute)}
+.stats b{display:block;font:400 44px/1 var(--serif);color:var(--ink)}
+.bar{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:20px 0;font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.4vw,30px);padding-bottom:80px}
+.card{position:relative;display:block;text-decoration:none;border-radius:16px;background:var(--card);border:1px solid var(--line);overflow:hidden;opacity:0;transform:translateY(30px);transition:opacity .8s,transform .9s cubic-bezier(.2,.7,.2,1),border-color .3s}
+.card.in{opacity:1;transform:none}
+a.card:hover{border-color:#45423d}
+a.card:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+.thumb{position:relative;aspect-ratio:16/9;overflow:hidden;background:#222}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+a.card:hover .thumb img{transform:scale(1.045)}
+.badge{position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:rgba(14,14,13,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12px;letter-spacing:.04em}
+.badge i{width:6px;height:6px;border-radius:50%;background:#5fd47a}
+.badge.soon i{background:var(--acc);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.open{position:absolute;right:14px;top:14px;width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:18px;transform:scale(.6);opacity:0;transition:transform .4s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+a.card:hover .open,a.card:focus-visible .open{transform:none;opacity:1}
+.info{padding:20px 22px 22px;display:grid;grid-template-columns:auto 1fr;gap:4px 18px}
+.num{grid-row:span 3;font:italic 400 40px/1 var(--serif);color:var(--acc)}
+.info h2{margin:0;font-size:22px;font-weight:500;letter-spacing:-.01em}
+.info p{margin:0;color:var(--mute);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags span{font-size:12px;color:#c9c5bd;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+/* coming soon thumbnail, drawn in code */
+.teaser{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;background:radial-gradient(ellipse at 50% 60%,#efe3d2,#d9c6ae 70%,#c8b193);color:#3a2f25;text-align:center}
+.teaser .w{font-weight:300;font-size:clamp(30px,4.4vw,50px);letter-spacing:.42em;margin-right:-.42em}
+.teaser .s{font-size:11px;letter-spacing:.5em;text-transform:uppercase;margin-right:-.5em}
+.teaser .ring{margin-top:14px;width:64px;height:64px;border-radius:50%;border:1px solid #3a2f25;display:grid;place-items:center;font-size:9px;letter-spacing:.3em;margin-left:auto;margin-right:auto;animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.08);opacity:.6}}
+.teaser::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);background-size:250% 100%;animation:shine 3.4s ease-in-out infinite}
+@keyframes shine{from{background-position:130% 0}to{background-position:-30% 0}}
+.card.soon{cursor:default}
+.card.soon .info h2::after{content:" · Coming soon";color:var(--acc);font-size:14px;font-weight:400}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}
+footer a{text-decoration:none;border-bottom:1px solid var(--line)}
+footer a:hover{color:var(--ink)}
+@media (max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}.stats{gap:24px}.stats b{font-size:36px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.card{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Small <span>projects.</span></h1>
-  <p class="lead">Quick interactive websites by Nirav Desai. Open any project to try it live.</p>
+  <header><b>Nirav Desai</b><span><span class="dot"></span>Web projects</span></header>
+  <section class="hero">
+    <div class="eyebrow">Portfolio</div>
+    <h1>Interactive websites, <em>one project at a time.</em></h1>
+    <div class="sub">
+      <p>Scroll stories, 3D effects and small tools. Every project here is live, so open any card and try it.</p>
+      <div class="stats"><div><b id="nLive">0</b>Live projects</div><div><b id="nSoon">0</b>Coming soon</div></div>
+    </div>
+  </section>
+  <div class="bar"><span>All projects</span><span>Newest first</span></div>
   <div class="grid" id="grid"></div>
-  <footer>Nirav Desai · Gujarati Language Tutorial</footer>
+  <footer><span>© Nirav Desai</span><a href="https://github.com/Nirav58">GitHub ↗</a></footer>
 </main>
 <script>
 {
-// Add each new project here: folder name, title, one line, thumbnail image (inside the project folder), background image
+/* ================================================================
+   PROJECT LIST — add each new project here.
+   status: 'live' (card opens the project) or 'soon' (Coming soon card)
+   thumb: image in /thumbs/   ·   teaser: drawn card for 'soon'
+   ================================================================ */
 const PROJECTS=[
-  {dir:'kathiyawadi-pizza',title:'Kathiyawadi Pizza',text:'Build your own pizza: swirl the sauce, drag toppings, bake it in the box and get the bill.',img:'img/baked.webp',bg:'img/table.jpg'},
-  {dir:'360realestatev1',title:'NC Residency',text:'A cinematic villa tour: drop a pin, fly down to the street and scroll through Villa 27 room by room.',img:'img/s2.jpg',bg:'img/hero.jpg',cover:true},
-  {dir:'nchomes',title:'NC Homes',text:'A renovation studio site: scroll and an old colonial house breaks apart and rebuilds as a modern timber-and-glass home.',img:'',bg:'img/garden.jpg',cover:true}
+  {n:1,status:'live',dir:'kathiyawadi-pizza',title:'Kathiyawadi Pizza',text:'Build your own pizza: swirl the sauce, drag on toppings, bake it in the box and get the bill.',thumb:'thumbs/pizza.webp',tags:['Drag & drop','Food','Animation']},
+  {n:2,status:'live',dir:'360realestatev1',title:'NC Residency',text:'A cinematic villa tour: drop a pin, fly down to the street and walk through Villa 27 room by room.',thumb:'thumbs/residency.webp',tags:['Video tour','Real estate','WhatsApp leads']},
+  {n:3,status:'live',dir:'nchomes',title:'NC Homes',text:'A renovation studio: scroll and an old colonial house breaks apart and rebuilds as a modern home.',thumb:'thumbs/nchomes.webp',tags:['3D scroll','Architecture','Video']},
+  {n:4,status:'soon',title:'NIRAV creatives',text:'A walk-through 3D showroom: step inside, glide from corner to corner and open each collection.',teaser:{word:'NIRAV',sub:'creatives'},tags:['3D showroom','Interiors']}
 ];
-document.getElementById('grid').innerHTML=PROJECTS.map(p=>`<a class="card" href="${p.dir}/"><div class="thumb" style="background-image:url('${p.dir}/${p.bg}')">${p.cover?'':`<img src="${p.dir}/${p.img}" alt="">`}</div><div class="body"><h2>${p.title}</h2><p>${p.text}</p></div></a>`).join('');
+const pad=n=>String(n).padStart(2,'0');
+const card=p=>{
+  const live=p.status==='live';
+  const thumb=p.thumb?`<img src="${p.thumb}" alt="${p.title} preview" loading="lazy">`:`<div class="teaser" aria-hidden="true"><div class="w">${p.teaser.word}</div><div class="s">${p.teaser.sub}</div><div class="ring">SOON</div></div>`;
+  const inner=`<div class="thumb">${thumb}<span class="badge${live?'':' soon'}"><i></i>${live?'Live':'In progress'}</span>${live?'<span class="open" aria-hidden="true">↗</span>':''}</div>
+    <div class="info"><span class="num">${pad(p.n)}</span><h2>${p.title}</h2><p>${p.text}</p><div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div></div>`;
+  return live?`<a class="card" href="${p.dir}/">${inner}</a>`:`<div class="card soon">${inner}</div>`;
+};
+const list=[...PROJECTS].sort((a,b)=>(a.status==='soon')-(b.status==='soon')||b.n-a.n);
+document.getElementById('grid').innerHTML=list.map(card).join('');
+document.getElementById('nLive').textContent=PROJECTS.filter(p=>p.status==='live').length;
+document.getElementById('nSoon').textContent=PROJECTS.filter(p=>p.status==='soon').length;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.card').forEach((c,i)=>{c.style.transitionDelay=(i%2)*.12+'s';io.observe(c)});
 }
 </script>
 </body>
