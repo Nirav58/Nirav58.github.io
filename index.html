@@ -93,7 +93,8 @@ const PROJECTS=[
   {n:1,status:'live',dir:'kathiyawadi-pizza',title:'Kathiyawadi Pizza',text:'Build your own pizza: swirl the sauce, drag on toppings, bake it in the box and get the bill.',thumb:'thumbs/pizza.webp',tags:['Drag & drop','Food','Animation']},
   {n:2,status:'live',dir:'360realestatev1',title:'NC Residency',text:'A cinematic villa tour: drop a pin, fly down to the street and walk through Villa 27 room by room.',thumb:'thumbs/residency.webp',tags:['Video tour','Real estate','WhatsApp leads']},
   {n:3,status:'live',dir:'nchomes',title:'NC Homes',text:'A renovation studio: scroll and an old colonial house breaks apart and rebuilds as a modern home.',thumb:'thumbs/nchomes.webp',tags:['3D scroll','Architecture','Video']},
-  {n:5,status:'live',dir:'realestate3d',title:'NC Skyline',text:'A riverfront tower at dusk: turn it, pick a floor, lift the roof off and walk through a furnished home in 3D.',thumb:'thumbs/skyline.webp',tags:['Real-time 3D','Real estate','Walkthrough']},
+  {n:5,v:3,status:'live',dir:'realestate3d/blocks',title:'NC Skyline Blocks',text:'The same tower as a playable block world: walk, jump, build and find eight golden kites.',thumb:'thumbs/skyline-blocks.webp',tags:['Version 3','Game','Voxel']},
+  {n:5,v:1,status:'live',dir:'realestate3d',title:'NC Skyline',text:'A riverfront tower at dusk: turn it, pick a floor, lift the roof off and walk through a furnished home in 3D.',thumb:'thumbs/skyline.webp',tags:['Version 1','Real-time 3D','Real estate']},
   {n:4,status:'soon',title:'NIRAV creatives',text:'A walk-through 3D showroom: step inside, glide from corner to corner and open each collection.',teaser:{word:'NIRAV',sub:'creatives'},tags:['3D showroom','Interiors']}
 ];
 const pad=n=>String(n).padStart(2,'0');
@@ -104,7 +105,7 @@ const card=p=>{
     <div class="info"><span class="num">${pad(p.n)}</span><h2>${p.title}</h2><p>${p.text}</p><div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div></div>`;
   return live?`<a class="card" href="${p.dir}/">${inner}</a>`:`<div class="card soon">${inner}</div>`;
 };
-const list=[...PROJECTS].sort((a,b)=>(a.status==='soon')-(b.status==='soon')||b.n-a.n);
+const list=[...PROJECTS].sort((a,b)=>(a.status==='soon')-(b.status==='soon')||b.n-a.n||(b.v||0)-(a.v||0));
 document.getElementById('grid').innerHTML=list.map(card).join('');
 document.getElementById('nLive').textContent=PROJECTS.filter(p=>p.status==='live').length;
 document.getElementById('nSoon').textContent=PROJECTS.filter(p=>p.status==='soon').length;
