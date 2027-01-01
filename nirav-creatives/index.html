@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NIRAV creatives – Modern Indian home atelier</title>
+<meta name="description" content="Walk through the NIRAV creatives showroom: cane and teak seating, terracotta and brass, block-printed textiles and teak dining, one corner at a time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#f3ece2;--ink:#2a231c;--mute:#7a6f63;--acc:#b4532a;--line:rgba(42,35,28,.14);--sans:"Jost","Helvetica Neue",Arial,sans-serif;--serif:"Cormorant Garamond",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--cream);color:var(--ink);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+em{font-family:var(--serif);font-style:italic;font-weight:400}
+.cap{font-size:11px;letter-spacing:.28em;text-transform:uppercase;font-weight:500}
+[hidden]{display:none!important}
+
+/* ---------- stage ---------- */
+#stage{position:fixed;inset:0;overflow:hidden;background:#d9cdbd}
+#cam{position:absolute;inset:-3%;transform:scale(1.22);transition:transform 2.2s cubic-bezier(.6,0,.15,1);will-change:transform}
+#cam.in{transform:scale(1)}
+#cam img,#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--ox,50%) 50%}
+#cam video{opacity:0;transition:opacity .25s}
+#cam video.on{opacity:1}
+#still2{opacity:0;transition:opacity .9s ease}
+#still2.on{opacity:1}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(30,22,14,.55) 0,rgba(30,22,14,.18) 26%,rgba(30,22,14,0) 45%),linear-gradient(180deg,rgba(30,22,14,.32) 0,rgba(30,22,14,0) 18%)}
+
+/* ---------- top bar ---------- */
+header{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(18px,3.4vw,44px);color:#fff;opacity:0;transition:opacity .8s}
+body.live header{opacity:1}
+.mark{display:flex;align-items:baseline;gap:12px;text-decoration:none}
+.mark b{font-weight:300;font-size:21px;letter-spacing:.42em;margin-right:-.42em}
+.mark span{font-size:10px;letter-spacing:.34em;text-transform:uppercase;opacity:.85}
+.hr{display:flex;align-items:center;gap:22px}
+.where{display:flex;align-items:center;gap:12px}
+.where i{font-style:normal;opacity:.7;font-size:11px;letter-spacing:.2em}
+.where .ln{width:46px;height:1px;background:rgba(255,255,255,.55)}
+#snd{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.24em;text-transform:uppercase}
+#snd svg{width:22px;height:14px}
+#snd .bar{transform-origin:bottom;transform:scaleY(.25);transition:transform .3s}
+#snd.on .bar{animation:eq 1s ease-in-out infinite}
+#snd.on .bar:nth-child(2){animation-delay:.2s}#snd.on .bar:nth-child(3){animation-delay:.4s}#snd.on .bar:nth-child(4){animation-delay:.1s}
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+
+/* ---------- copy ---------- */
+#copy{position:fixed;left:clamp(18px,3.4vw,44px);bottom:96px;z-index:10;color:#fff;max-width:min(560px,80vw);pointer-events:none}
+#copy>*{opacity:0;transform:translateY(16px);transition:opacity .5s,transform .7s cubic-bezier(.2,.7,.2,1)}
+#copy.on>*{opacity:1;transform:none}
+#copy.on>*:nth-child(2){transition-delay:.08s}#copy.on>*:nth-child(3){transition-delay:.16s}
+#copy h1{font-weight:300;font-size:clamp(38px,5.2vw,76px);line-height:1;letter-spacing:-.015em;margin:12px 0 10px;text-shadow:0 2px 30px rgba(0,0,0,.25)}
+#copy h1 em{font-size:1.08em}
+#copy p{margin:0;font-size:16px;color:rgba(255,255,255,.92);max-width:420px}
+
+/* ---------- rail ---------- */
+#rail{position:fixed;left:clamp(18px,3.4vw,44px);right:clamp(18px,3.4vw,44px);bottom:30px;z-index:10;display:flex;align-items:center;gap:6px;color:#fff;opacity:0;transition:opacity .8s}
+body.live #rail{opacity:1}
+#rail button{flex:1;position:relative;padding:14px 0 0;text-align:left;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;opacity:.6;transition:opacity .3s}
+#rail button::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(255,255,255,.4)}
+#rail button::after{content:"";position:absolute;left:0;top:-1px;height:3px;width:0;background:#fff;transition:width .6s cubic-bezier(.6,0,.2,1)}
+#rail button.done{opacity:.85}#rail button.done::after{width:100%}
+#rail button.cur{opacity:1}
+#rail button:hover{opacity:1}
+#hint{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:10;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;opacity:0;transition:opacity .6s;pointer-events:none}
+#hint.on{opacity:.9}
+#hint .mouse{width:22px;height:34px;border:1.5px solid #fff;border-radius:12px;position:relative}
+#hint .mouse::after{content:"";position:absolute;left:50%;top:7px;width:2px;height:7px;margin-left:-1px;background:#fff;border-radius:2px;animation:wheel 1.6s ease-in-out infinite}
+@keyframes wheel{0%{opacity:0;transform:translateY(-3px)}40%{opacity:1}100%{opacity:0;transform:translateY(8px)}}
+
+/* ---------- hotspots ---------- */
+#dots{position:fixed;inset:0;z-index:8;pointer-events:none}
+.dot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:auto;display:grid;place-items:center;opacity:0;transform:scale(.4);transition:opacity .4s,transform .5s cubic-bezier(.3,1.5,.5,1)}
+#dots.on .dot{opacity:1;transform:none}
+.dot i{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.28),0 4px 14px rgba(0,0,0,.25);transition:transform .3s}
+.dot::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1px solid rgba(255,255,255,.8);animation:ping 2.2s ease-out infinite}
+@keyframes ping{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.dot:hover i{transform:scale(1.25)}
+.dot span{position:absolute;left:34px;top:50%;transform:translateY(-50%);white-space:nowrap;color:#fff;font-size:11px;letter-spacing:.2em;text-transform:uppercase;background:rgba(42,35,28,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:6px 11px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none}
+.dot:hover span,.dot:focus-visible span,.dot.lab span{opacity:1}
+
+/* ---------- product panel ---------- */
+#scrim{position:fixed;inset:0;z-index:30;background:rgba(30,22,14,.25);opacity:0;pointer-events:none;transition:opacity .5s}
+#scrim.on{opacity:1;pointer-events:auto}
+#panel{position:fixed;top:0;right:0;bottom:0;z-index:31;width:min(460px,100vw);background:var(--cream);transform:translateX(100%);transition:transform .75s cubic-bezier(.7,0,.15,1);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+#panel.on{transform:none}
+#panel .ph{position:relative;aspect-ratio:4/3;overflow:hidden;flex:none;background:#d9cdbd}
+#panel .ph img{width:100%;height:100%;object-fit:cover;transform:scale(1.12);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+#panel.on .ph img{transform:none}
+#x{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;background:rgba(243,236,226,.92);display:grid;place-items:center;font-size:20px;line-height:1}
+#panel .bd{padding:26px 30px 30px}
+#panel .bd>*{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .6s}
+#panel.on .bd>*{opacity:1;transform:none;transition-delay:.35s}
+#panel.on .bd>*:nth-child(2){transition-delay:.42s}#panel.on .bd>*:nth-child(3){transition-delay:.49s}#panel.on .bd>*:nth-child(4){transition-delay:.56s}#panel.on .bd>*:nth-child(5){transition-delay:.63s}
+#panel .cap{color:var(--acc)}
+#panel h2{font-weight:300;font-size:40px;line-height:1.05;margin:10px 0 8px;letter-spacing:-.01em}
+#panel p{margin:0 0 22px;color:var(--mute)}
+#panel ul{list-style:none;margin:0 0 26px;padding:0;border-top:1px solid var(--line)}
+#panel li{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+#panel li span{color:var(--mute);text-align:right;font-size:13.5px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-size:13px;letter-spacing:.18em;text-transform:uppercase;transition:background .3s}
+.btn:hover{background:var(--acc)}
+.btn svg{width:18px;height:18px}
+
+/* ---------- end card ---------- */
+#end{position:fixed;inset:0;z-index:12;display:grid;place-items:center;text-align:center;color:#fff;background:rgba(30,22,14,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .7s}
+#end.on{opacity:1;pointer-events:auto}
+#end>div{max-width:560px;padding:24px}
+#end h2{font-weight:300;font-size:clamp(40px,6vw,80px);line-height:1;margin:14px 0 14px}
+#end p{margin:0 0 30px;opacity:.9;font-size:17px}
+#end .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#end .btn{background:#fff;color:var(--ink)}
+#end .btn:hover{background:var(--acc);color:#fff}
+#end .btn.out{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
+#end small{display:block;margin-top:34px;font-size:11px;opacity:.6;letter-spacing:.06em}
+
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none}
+#intro .wrap>*{position:relative;z-index:2}
+#intro .wrap>.arch{z-index:1}
+#intro .wrap{display:flex;flex-direction:column;align-items:center;pointer-events:auto;transition:opacity .6s}
+#intro.go .wrap>*:not(.arch){opacity:0;transition:opacity .45s}
+.logo{font-weight:200;font-size:clamp(54px,9vw,120px);letter-spacing:.38em;margin-right:-.38em;line-height:1;color:var(--ink)}
+.logo .lam{display:inline-block;transform:translateY(.02em)}
+.sub{margin-top:16px;font-size:12px;letter-spacing:.62em;margin-right:-.62em;text-transform:uppercase;color:var(--ink)}
+.tag{margin-top:10px;font-size:12px;letter-spacing:.16em;color:var(--mute)}
+.arch{position:relative;margin:38px 0 30px;width:64px;height:88px;border-radius:32px 32px 2px 2px;box-shadow:0 0 0 250vmax var(--cream),inset 0 0 0 1px rgba(42,35,28,.35);will-change:transform;transition:transform 2s cubic-bezier(.65,0,.2,1)}
+#enter{width:96px;height:96px;border-radius:50%;border:1px solid rgba(42,35,28,.5);font-size:10.5px;letter-spacing:.32em;text-indent:.32em;color:var(--ink);position:relative;transition:color .4s,border-color .4s}
+#enter::before{content:"";position:absolute;inset:-1px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform .5s cubic-bezier(.3,1.3,.5,1);z-index:-1}
+#enter:hover{color:#fff}#enter:hover::before{transform:scale(1)}
+#intro .foot{position:fixed;bottom:24px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.2em;color:var(--mute);text-transform:uppercase;transition:opacity .4s}
+#intro.go .foot{opacity:0}
+
+/* ---------- small screens ---------- */
+@media (max-width:760px){
+  header{padding:16px 18px}
+  .mark b{font-size:17px}.mark span{display:none}
+  .where .ln,.where i{display:none}
+  #copy{bottom:84px}
+  #copy h1{font-size:clamp(34px,10vw,46px)}
+  #copy p{font-size:14.5px}
+  #rail{bottom:22px;gap:4px}
+  #rail button{font-size:0;padding-top:10px}
+  #rail button.cur{font-size:10px;flex:2.2}
+  #hint{bottom:auto;top:16%}
+  #hint .mouse{display:none}
+  #panel{top:auto;height:86vh;width:100vw;border-radius:18px 18px 0 0;transform:translateY(100%)}
+  .dot span{display:none}
+}
+@media (prefers-reduced-motion:reduce){#cam,.arch{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="stage" aria-label="NIRAV creatives showroom">
+  <div id="cam">
+    <img id="still" src="img/s0.webp" alt="The NIRAV creatives showroom: a lime-plaster hall with a carved teak swing, cane chairs, terracotta urns, a teak sideboard, quilt shelves and a dining corner">
+    <img id="still2" alt="">
+  </div>
+  <div class="shade"></div>
+</div>
+
+<header>
+  <a class="mark" href="#" id="home" aria-label="NIRAV creatives, back to the start"><b>NIRΛV</b><span>creatives</span></a>
+  <div class="hr">
+    <div class="where cap"><span id="whereName">The Atelier</span><span class="ln"></span><i id="whereNum">01 / 06</i></div>
+    <button id="snd" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 22 14" aria-hidden="true"><rect class="bar" x="1" y="0" width="2" height="14" fill="currentColor"/><rect class="bar" x="7" y="0" width="2" height="14" fill="currentColor"/><rect class="bar" x="13" y="0" width="2" height="14" fill="currentColor"/><rect class="bar" x="19" y="0" width="2" height="14" fill="currentColor"/></svg><span id="sndTxt">Sound</span></button>
+  </div>
+</header>
+
+<div id="dots"></div>
+<div id="copy"><div class="cap" id="cEye"></div><h1 id="cTitle"></h1><p id="cLine"></p></div>
+<div id="hint"><span class="mouse"></span><span id="hintTxt">Scroll to walk in</span></div>
+<nav id="rail" aria-label="Showroom corners"></nav>
+
+<div id="end" aria-hidden="true"><div>
+  <div class="cap">Visit the atelier</div>
+  <h2>Come see it <em>in person.</em></h2>
+  <p>Sit in the chairs, feel the cane and the clay. Tell us when you'd like to visit and we'll keep the kettle on.</p>
+  <div class="row"><a class="btn" id="visit" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3.2A12.7 12.7 0 0 0 5.1 22.4L3.3 28.8l6.6-1.7A12.7 12.7 0 1 0 16 3.2Zm0 23.2c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.5 10.5 0 1 1 16 26.4Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.6 8.6 0 0 1-4.3-3.7c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8.6-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5-.3-.2-.6-.4Z"/></svg>Book a visit</a><button class="btn out" id="again">Walk again</button></div>
+  <small>Sample website · showroom and products are illustrative</small>
+</div></div>
+
+<div id="scrim"></div>
+<aside id="panel" aria-hidden="true" aria-labelledby="pTitle">
+  <div class="ph"><img id="pImg" alt=""><button id="x" aria-label="Close">×</button></div>
+  <div class="bd"><div class="cap" id="pEye"></div><h2 id="pTitle"></h2><p id="pLine"></p><ul id="pList"></ul><a class="btn" id="pBtn" target="_blank" rel="noopener">Enquire on WhatsApp</a></div>
+</aside>
+
+<div id="intro">
+  <div class="wrap">
+    <div class="logo" aria-label="NIRAV">NIR<span class="lam">Λ</span>V</div>
+    <div class="sub">creatives</div>
+    <div class="tag">Modern Indian home atelier</div>
+    <div class="arch" id="arch"></div>
+    <button id="enter">ENTER</button>
+  </div>
+  <div class="foot">Cane · Clay · Brass · Block print</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const WA='919429945093';
+const STOPS=[
+ {name:'The Atelier',eye:'NIRAV creatives · Home atelier',title:'A home of <em>cane, clay</em> and craft.',line:'Walk through our showroom, one corner at a time.',fx:50,
+  spots:[{x:.15,y:.57,to:1,l:'Seating'},{x:.33,y:.62,to:2,l:'Clay & brass'},{x:.5,y:.54,to:3,l:'Living'},{x:.69,y:.5,to:4,l:'Textiles'},{x:.84,y:.64,to:5,l:'Dining'}]},
+ {name:'Seating',eye:'The seating corner',title:'Cane <em>&amp; teak.</em>',line:'Chairs made for long conversations.',fx:36,spot:{x:.34,y:.6},
+  p:{img:'img/p1.webp',line:'Solid teak frames, hand-woven cane and cushions in rust and mustard linen.',items:[['Sabar Lounge Chair','teak, hand-woven cane'],['Kesar Cushion','mustard linen'],['Rann Cushion','rust slub cotton'],['Pital Nesting Tables','brushed brass, set of 2']]}},
+ {name:'Clay & Brass',eye:'Lighting and ceramics',title:'Clay <em>&amp; brass.</em>',line:'Hand-thrown urns and warm brass light.',fx:62,spot:{x:.63,y:.72},
+  p:{img:'img/p2.webp',line:'Terracotta thrown by hand and left unglazed, with slim brass lamps to warm the room.',items:[['Kumbh Urn, tall','hand-thrown terracotta'],['Kumbh Urn, round','hand-thrown terracotta'],['Deepa Floor Lamp','brushed brass'],['Niche Vessels','clay, set of 6']]}},
+ {name:'Living',eye:'The living corner',title:'Made <em>to keep.</em>',line:'Storage with room for the things you love.',fx:50,spot:{x:.5,y:.72},
+  p:{img:'img/p3.webp',line:'A low teak sideboard with cane doors that let it breathe, styled with brass and clay.',items:[['Jaal Sideboard','solid teak, cane doors'],['Neel Print','framed indigo block print'],['Dhatu Bowl','hammered brass'],['Tokri Basket','hand-woven seagrass']]}},
+ {name:'Textiles',eye:'The textile corner',title:'Printed <em>by hand.</em>',line:'Quilts and cushions, stamped one block at a time.',fx:50,spot:{x:.5,y:.52},
+  p:{img:'img/p4.webp',line:'Soft cotton quilts and cushions, block printed by hand in rust, indigo, mustard and sage.',items:[['Phool Quilt','hand block-printed cotton'],['Neel Quilt','indigo block print'],['Sage Cushion','washed cotton'],['Shila Bench','carved sandstone']]}},
+ {name:'Dining',eye:'The dining corner',title:'Gather <em>round.</em>',line:'A table for slow meals and long evenings.',fx:49,spot:{x:.49,y:.62},
+  p:{img:'img/p5.webp',line:'A round solid teak table with cane chairs, set with terracotta and brass.',items:[['Vartul Dining Table','solid teak, round'],['Jaal Dining Chair','teak, hand-woven cane'],['Mitti Dinner Set','terracotta, 16 pieces'],['Tokri Pendant','hand-woven cane']]}}
+];
+const N=STOPS.length,RATE=1.55,pad=n=>String(n).padStart(2,'0');
+const mob=()=>innerWidth<760&&innerHeight>innerWidth;
+let k=0,busy=false,want=0,live=false,atEnd=false,panelOpen=false;
+
+/* ---------- media ---------- */
+const cam=$('cam'),still=$('still'),still2=$('still2');
+STOPS.forEach((s,i)=>{const im=new Image();im.src='img/s'+i+'.webp'});
+STOPS.forEach(s=>{if(s.p){const im=new Image();im.src=s.p.img}});
+const vids={};
+function vid(key){ // f1..f5 forward, b1..b5 backward
+  if(vids[key])return vids[key];
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src='v/'+key+'.mp4';
+  cam.appendChild(v);vids[key]=v;return v;
+}
+const WARM=['f1','f2','b1','f3','b2','f4','b3','f5','b4','b5'];let wi=0;
+function warm(){if(wi>=WARM.length)return;const v=vid(WARM[wi++]);let done=false;const nx=()=>{if(!done){done=true;warm()}};v.addEventListener('canplaythrough',nx,{once:true});setTimeout(nx,7000)}
+
+/* ---------- object position (phones pan to each corner) ---------- */
+function setOx(px,dur){cam.querySelectorAll('img,video').forEach(el=>{el.style.transition=(el.tagName==='VIDEO'?'opacity .25s,':'')+'object-position '+(dur||0)+'s ease-in-out'});cam.style.setProperty('--ox',(mob()?px:50)+'%')}
+
+/* ---------- copy, rail, dots ---------- */
+const rail=$('rail');
+rail.innerHTML=STOPS.map((s,i)=>`<button data-i="${i}">${s.name}</button>`).join('');
+rail.addEventListener('click',e=>{const b=e.target.closest('button');if(b)goTo(+b.dataset.i)});
+function ui(){
+  const s=STOPS[k];
+  $('cEye').textContent=s.eye;$('cTitle').innerHTML=s.title;$('cLine').textContent=s.line;
+  $('whereName').textContent=s.name;$('whereNum').textContent=pad(k+1)+' / '+pad(N);
+  rail.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('done',i<=k);b.classList.toggle('cur',i===k)});
+  $('hint').classList.toggle('on',live&&k===0&&!busy);
+}
+function showCopy(on){$('copy').classList.toggle('on',on)}
+function cover(fx,fy){ // frame fraction -> screen px, matching object-fit:cover on #cam
+  const r=cam.getBoundingClientRect(),fw=1280,fh=720,s=Math.max(r.width/fw,r.height/fh),w=fw*s,h=fh*s;
+  const ox=(parseFloat(getComputedStyle(cam).getPropertyValue('--ox'))||50)/100;
+  return[r.left+(r.width-w)*ox+fx*w,r.top+(r.height-h)/2+fy*h];
+}
+function drawDots(){
+  const s=STOPS[k],list=s.spots||(s.spot?[{...s.spot,open:true,l:'View '+s.name}]:[]);
+  $('dots').innerHTML=list.map((d,i)=>{const[x,y]=cover(d.x,d.y);const off=x<10||x>innerWidth-10||y<70||y>innerHeight-120;
+    return off?'':`<button class="dot${s.spots?' lab':''}" style="left:${x}px;top:${y}px" data-i="${i}" aria-label="${d.l}"><i></i><span>${d.l}</span></button>`}).join('');
+}
+$('dots').addEventListener('click',e=>{const b=e.target.closest('.dot');if(!b)return;const s=STOPS[k];
+  if(s.spots)goTo(s.spots[+b.dataset.i].to);else openPanel()});
+function showDots(on){$('dots').classList.toggle('on',on)}
+
+/* ---------- travel ---------- */
+function arrive(n){
+  k=n;still.src='img/s'+n+'.webp';
+  requestAnimationFrame(()=>{cam.querySelectorAll('video.on').forEach(v=>v.classList.remove('on'))});
+  busy=false;ui();showCopy(true);drawDots();showDots(true);
+  if(want){const d=want;want=0;setTimeout(()=>step(d),120)}
+}
+function travel(key,to){
+  const v=vid(key);busy=true;showCopy(false);showDots(false);ui();whoosh();
+  setOx(STOPS[to].fx,8/RATE);
+  const start=()=>{try{v.currentTime=0}catch(e){}v.playbackRate=RATE;
+    const p=v.play();if(p)p.catch(()=>fade(to));
+    v.addEventListener('playing',()=>v.classList.add('on'),{once:true});
+    v.onended=()=>arrive(to)};
+  if(v.readyState>=3)start();
+  else{let ok=false;const go=()=>{if(!ok){ok=true;start()}};v.addEventListener('canplay',go,{once:true});v.load();
+    setTimeout(()=>{if(!ok){ok=true;fade(to)}},4500)}
+}
+function fade(to){ // crossfade jump (far clicks, or a clip that won't load)
+  busy=true;showCopy(false);showDots(false);
+  still2.src='img/s'+to+'.webp';setOx(STOPS[to].fx,0);
+  cam.querySelectorAll('video').forEach(v=>{v.pause();v.onended=null;v.classList.remove('on')});
+  requestAnimationFrame(()=>still2.classList.add('on'));
+  setTimeout(()=>{still.src=still2.src;still2.classList.remove('on');arrive(to)},950);
+}
+function step(d){
+  if(!live||panelOpen)return;
+  if(busy){want=d;return}
+  if(atEnd){if(d<0)hideEnd();return}
+  if(d>0){if(k<N-1)travel('f'+(k+1),k+1);else showEnd()}
+  else if(k>0)travel('b'+k,k-1);
+}
+function goTo(i){
+  if(!live||busy||i===k){if(atEnd&&i===k)hideEnd();return}
+  if(atEnd)hideEnd();
+  if(i===k+1)step(1);else if(i===k-1)step(-1);else fade(i);
+}
+function showEnd(){atEnd=true;$('end').classList.add('on');$('end').setAttribute('aria-hidden','false');showCopy(false);showDots(false)}
+function hideEnd(){atEnd=false;$('end').classList.remove('on');$('end').setAttribute('aria-hidden','true');showCopy(true);showDots(true)}
+$('again').onclick=()=>{hideEnd();fade(0)};
+$('home').onclick=e=>{e.preventDefault();if(atEnd)hideEnd();if(k)fade(0)};
+$('visit').href='https://wa.me/'+WA+'?text='+encodeURIComponent('Hello NIRAV creatives,\n\nI walked through your showroom online and would like to book a visit.\n\nName:\nPreferred day and time:\n\nThank you.');
+
+/* ---------- input: one gesture = one corner ---------- */
+let acc=0,gestTimer=0,fired=false;
+addEventListener('wheel',e=>{
+  if(panelOpen)return;e.preventDefault();
+  clearTimeout(gestTimer);gestTimer=setTimeout(()=>{acc=0;fired=false},320);
+  if(fired)return;acc+=e.deltaY;
+  if(Math.abs(acc)>18){fired=true;step(acc>0?1:-1)}
+},{passive:false});
+let ty=null;
+addEventListener('touchstart',e=>{if(!panelOpen)ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{if(!panelOpen&&e.cancelable)e.preventDefault()},{passive:false});
+addEventListener('touchend',e=>{if(ty===null||panelOpen)return;const dy=ty-e.changedTouches[0].clientY;ty=null;if(Math.abs(dy)>40)step(dy>0?1:-1)},{passive:true});
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(panelOpen)closePanel();return}
+  if(e.repeat||panelOpen||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(!live&&(e.key==='Enter')){return}
+  if(['ArrowDown','PageDown',' ','ArrowRight'].includes(e.key)){e.preventDefault();step(1)}
+  if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)){e.preventDefault();step(-1)}
+});
+addEventListener('resize',()=>{setOx(STOPS[k].fx,0);if(!busy)drawDots()});
+
+/* ---------- gentle camera drift with the mouse ---------- */
+let mx=0,my=0,cx=0,cy=0;
+if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+  (function loop(){cx+=(mx-cx)*.05;cy+=(my-cy)*.05;if(live)$('stage').style.transform=`translate(${(-cx*14).toFixed(2)}px,${(-cy*10).toFixed(2)}px) scale(1.02)`;requestAnimationFrame(loop)})();
+}
+
+/* ---------- panel ---------- */
+function openPanel(){
+  const s=STOPS[k];if(!s.p)return;panelOpen=true;
+  $('pImg').src=s.p.img;$('pImg').alt=s.name+' collection';$('pEye').textContent=s.eye;$('pTitle').innerHTML=s.title;$('pLine').textContent=s.p.line;
+  $('pList').innerHTML=s.p.items.map(([a,b])=>`<li>${a}<span>${b}</span></li>`).join('');
+  $('pBtn').href='https://wa.me/'+WA+'?text='+encodeURIComponent(`Hello NIRAV creatives,\n\nI'm interested in the ${s.name} collection (${s.p.items.map(i=>i[0]).join(', ')}). Could you share details and prices?\n\nThank you.`);
+  $('panel').classList.add('on');$('scrim').classList.add('on');$('panel').setAttribute('aria-hidden','false');showCopy(false);showDots(false);
+  setTimeout(()=>$('x').focus(),400);
+}
+function closePanel(){panelOpen=false;$('panel').classList.remove('on');$('scrim').classList.remove('on');$('panel').setAttribute('aria-hidden','true');showCopy(true);showDots(true)}
+$('x').onclick=closePanel;$('scrim').onclick=closePanel;
+
+/* ---------- sound: a soft warm drone made in the browser ---------- */
+let ac=null,master=null,sndOn=false;
+function buildSound(){
+  ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;master.connect(ac.destination);
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.Q.value=.3;lp.connect(master);
+  [146.83,220,277.18,329.63].forEach((f,i)=>{[0,-6,5].forEach(dt=>{const o=ac.createOscillator();o.type=i?'sine':'triangle';o.frequency.value=f;o.detune.value=dt;const g=ac.createGain();g.gain.value=i?.018:.03;
+    const l=ac.createOscillator();l.frequency.value=.05+i*.03+Math.abs(dt)*.004;const lg=ac.createGain();lg.gain.value=.012;l.connect(lg);lg.connect(g.gain);l.start();o.connect(g);g.connect(lp);o.start()})});
+  const len=ac.sampleRate*4,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);let b=0;for(let i=0;i<len;i++){b=(b+.02*(Math.random()*2-1))/1.02;d[i]=b*3}
+  const n=ac.createBufferSource();n.buffer=buf;n.loop=true;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=500;bp.Q.value=.6;const ng=ac.createGain();ng.gain.value=.05;
+  const l2=ac.createOscillator();l2.frequency.value=.07;const l2g=ac.createGain();l2g.gain.value=.035;l2.connect(l2g);l2g.connect(ng.gain);l2.start();
+  n.connect(bp);bp.connect(ng);ng.connect(master);n.start();
+}
+function whoosh(){
+  if(!sndOn||!ac)return;const len=ac.sampleRate*2.6,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/len)**2;
+  const s=ac.createBufferSource();s.buffer=buf;const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(300,ac.currentTime);f.frequency.linearRampToValueAtTime(1100,ac.currentTime+1.3);f.frequency.linearRampToValueAtTime(350,ac.currentTime+2.6);
+  const g=ac.createGain();g.gain.value=.08;s.connect(f);f.connect(g);g.connect(master);s.start();
+}
+$('snd').onclick=()=>{
+  if(!ac)buildSound();sndOn=!sndOn;if(ac.state==='suspended')ac.resume();
+  master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(sndOn?1:0,ac.currentTime,.6);
+  $('snd').classList.toggle('on',sndOn);$('snd').setAttribute('aria-pressed',sndOn);$('sndTxt').textContent=sndOn?'Sound on':'Sound';
+};
+
+/* ---------- enter: fly in through the arched window ---------- */
+setOx(STOPS[0].fx,0);ui();
+if(matchMedia('(pointer:coarse)').matches)$('hintTxt').textContent='Swipe up to walk in';
+$('enter').onclick=()=>{
+  const intro=$('intro'),arch=$('arch');intro.classList.add('go');
+  const r=arch.getBoundingClientRect(),dx=innerWidth/2-(r.left+r.width/2),dy=innerHeight/2-(r.top+r.height/2)+innerHeight*.18;
+  const sc=Math.max(innerWidth*1.5/r.width,innerHeight*2.6/r.height);
+  setTimeout(()=>{arch.style.transform=`translate(${dx}px,${dy}px) scale(${sc})`;cam.classList.add('in')},380);
+  setTimeout(()=>{intro.remove();live=true;document.body.classList.add('live');ui();showCopy(true);drawDots();showDots(true)},2300);
+  warm();
+};
+}
+</script>
+</body>
+</html>
